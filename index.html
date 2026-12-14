@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f3a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Shed Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1d1d1b; --muted: #6b675e;
+    --green: #2f6b3f; --green-d: #1f3a2b; --amber: #c9861a; --red: #b3261e;
+    --brown: #7a5230; --blue: #2b5c8a; --line: #ddd6c8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 20px;
+    -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+  header { background: var(--green-d); color: #fff; display: flex; align-items: center;
+    gap: 14px; padding: 12px 18px; min-height: 76px; position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font-size: 28px; flex: 1; font-weight: 700; }
+  header .clock { font-size: 20px; opacity: .85; }
+  .back { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 14px;
+    font-size: 24px; font-weight: 700; padding: 12px 22px; min-height: 56px; }
+  main { padding: 18px; max-width: 1400px; margin: 0 auto; padding-bottom: 120px; }
+  button { font: inherit; cursor: pointer; touch-action: manipulation; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .tile { border: 0; border-radius: 24px; color: #fff; min-height: 190px; padding: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; font-size: 32px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .tile:active, .big:active, .chip:active, .key:active { transform: translateY(3px); box-shadow: none; }
+  .tile .ico { font-size: 64px; line-height: 1; }
+  .tile small { font-size: 18px; font-weight: 500; opacity: .9; }
+  .t-pens { background: var(--green); } .t-feed { background: var(--amber); }
+  .t-bale { background: var(--brown); } .t-sick { background: var(--red); }
+  h2 { font-size: 26px; margin: 26px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .big { border: 3px solid var(--line); background: var(--card); border-radius: 20px; min-height: 120px;
+    padding: 14px; font-size: 26px; font-weight: 800; color: var(--ink); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 0 var(--line); text-align: center; }
+  .big small { font-size: 17px; font-weight: 500; color: var(--muted); }
+  .big.sel { border-color: var(--green); background: #e5f0e3; box-shadow: 0 4px 0 var(--green); }
+  .big.warn { border-color: var(--red); }
+  .big.primary { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 4px 0 var(--green-d); }
+  .big.danger { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 4px 0 #7d1a15; }
+  .big.add { border-style: dashed; color: var(--green); }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .sides h3 { margin: 0 0 10px; font-size: 20px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .sides .col { display: grid; gap: 14px; align-content: start; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .chip { border: 3px solid var(--line); background: var(--card); border-radius: 16px; min-height: 84px;
+    font-size: 28px; font-weight: 800; box-shadow: 0 4px 0 var(--line); padding: 8px; }
+  .chip.sick { border-color: var(--red); background: #fbe9e7; }
+  .chip.sel { border-color: var(--green); background: #e5f0e3; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px 18px; border: 2px solid var(--line); }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .alert { background: #fbe9e7; border: 3px solid var(--red); border-radius: 18px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .alert .txt { flex: 1; font-size: 22px; }
+  .alert .txt b { font-size: 26px; }
+  .alert button { min-height: 64px; min-width: 130px; border-radius: 14px; border: 0; font-weight: 800; font-size: 20px; }
+  .ok-btn { background: var(--green); color: #fff; }
+  .vet-btn { background: var(--blue); color: #fff; }
+  .today { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .today .card { padding: 12px 14px; }
+  .today .pen { font-weight: 800; font-size: 22px; }
+  .today .v { font-size: 18px; color: var(--muted); }
+  .today .v.none { color: var(--amber); font-weight: 700; }
+  .display { background: #fff; border: 3px solid var(--green); border-radius: 18px; font-size: 56px;
+    font-weight: 800; text-align: center; padding: 10px; min-height: 96px; letter-spacing: 2px; }
+  .display .unit { font-size: 28px; color: var(--muted); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .key { min-height: 86px; font-size: 38px; font-weight: 800; border-radius: 18px; border: 3px solid var(--line);
+    background: var(--card); box-shadow: 0 4px 0 var(--line); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .log { list-style: none; padding: 0; margin: 0; }
+  .log li { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px;
+    margin-bottom: 8px; display: flex; gap: 12px; align-items: center; font-size: 19px; }
+  .log li .when { color: var(--muted); min-width: 120px; font-size: 17px; }
+  .log li .del { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 18px; padding: 10px; }
+  .muted { color: var(--muted); }
+  input[type=text], input[type=number] { font: inherit; font-size: 24px; padding: 14px; border-radius: 14px;
+    border: 3px solid var(--line); width: 100%; -webkit-user-select: text; user-select: text; }
+  label.f { display: block; margin: 16px 0 6px; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: var(--green-d);
+    color: #fff; padding: 20px 34px; border-radius: 20px; font-size: 26px; font-weight: 700; z-index: 50;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3); display: none; text-align: center; }
+  .toast.show { display: block; }
+  .toast.bad { background: var(--red); }
+  .bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 2px solid var(--line);
+    padding: 12px 18px; display: flex; gap: 14px; justify-content: flex-end; z-index: 4; }
+  .bar .big { min-height: 84px; min-width: 260px; }
+  .bar .big[disabled] { opacity: .4; }
+  .foot { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .foot button { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 20px;
+    font-size: 19px; font-weight: 700; min-height: 60px; }
+  .step { font-size: 22px; color: var(--muted); margin: 4px 0 12px; font-weight: 600; }
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; }
+    .tile { min-height: 150px; font-size: 26px; }
+    .tile .ico { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" hidden>◀ Back</button>
+  <h1 id="title">Shed</h1>
+  <div class="clock" id="clock"></div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ Storage ============ */
+const KEY = "shedTracker.v1";
+const DEFAULT = {
+  settings: {
+    farmName: "Shed",
+    feedUnit: "buckets",
+    feedName: "nuts",
+    feedPresets: [0.5, 1, 1.5, 2, 2.5, 3, 4, 5],
+    baleTypes: ["Silage", "Hay", "Straw"],
+    family: ["Dad", "Mam"],
+    ntfyTopic: "",
+    ntfyAll: true,
+    eveningSummary: true,
+    whatsapp: true
+  },
+  pens: [1,2,3,4].map(n => ({ id: "p" + n, name: "Pen " + n, side: n <= 2 ? "Left" : "Right" })),
+  lastSummary: "",
+  animals: [],      // {id, tag, penId, added}
+  feed: [],         // {id, penId, amount, at}
+  bales: [],        // {id, penId, type, at}
+  sick: [],         // {id, animalId|null, tag, penId, signs[], note, by, at, status:'open'|'vet'|'ok', closedAt}
+  moves: [],        // {id, animalId, tag, from, to, at}
+  outbox: []        // pending ntfy alerts {title, body, at}
+};
+let db = load();
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.pens) { s.pens.forEach(p => p.side = p.side || "Left");
+      return Object.assign(structuredClone(DEFAULT), s, { settings: Object.assign({}, DEFAULT.settings, s.settings) }); }
+  } catch (e) {}
+  return structuredClone(DEFAULT);
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+/* ============ Helpers ============ */
+const $app = document.getElementById("app");
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + (x.getMonth()+1) + "-" + x.getDate(); };
+const isToday = t => dayKey(t) === dayKey(Date.now());
+function fmtWhen(t) {
+  const d = new Date(t), now = new Date();
+  const time = d.toLocaleTimeString("en-IE", { hour: "2-digit", minute: "2-digit" });
+  if (isToday(t)) return "Today " + time;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (dayKey(t) === dayKey(y)) return "Yesterday " + time;
+  return d.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" }) + " " + time;
+}
+const penName = id => (db.pens.find(p => p.id === id) || { name: id || "?" }).name;
+const pens = () => db.pens.filter(p => !p.archived);
+const nice = n => { const w = Math.floor(n), f = Math.round((n - w) * 100) / 100; return f === 0.5 ? (w ? w + "½" : "½") : String(n); };
+const amt = n => { const u = db.settings.feedUnit; return nice(n) + " " + (n <= 1 && /s$/.test(u) ? u.slice(0, -1) : u); };
+const feedLabel = n => amt(n) + (db.settings.feedName ? " of " + db.settings.feedName : "");
+/* Pens laid out as in the shed: left side and right side */
+function penGrid(makeBtn) {
+  const sides = ["Left", "Right"].map(side => pens().filter(p => p.side === side));
+  if (!sides[1].length || !sides[0].length) return h("div", { class: "grid" }, pens().map(makeBtn));
+  return h("div", { class: "sides" }, ["Left", "Right"].map((side, i) =>
+    h("div", { class: "col" }, h("h3", {}, side + " side"), sides[i].map(makeBtn))));
+}
+const animalsIn = penId => db.animals.filter(a => a.penId === penId).sort((a, b) => a.tag.localeCompare(b.tag, undefined, { numeric: true }));
+const openSick = () => db.sick.filter(s => s.status !== "ok");
+const isSick = aid => openSick().some(s => s.animalId === aid);
+function toast(msg, bad) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "toast", 2200);
+}
+function tick() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleString("en-IE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+setInterval(tick, 20000); tick();
+
+/* ============ Router ============ */
+let stack = [];
+function go(screen, arg) { stack.push([screen, arg]); render(); }
+function back() { stack.pop(); if (!stack.length) stack = [["home"]]; render(); }
+function home() { stack = [["home"]]; render(); }
+document.getElementById("backBtn").onclick = back;
+function render() {
+  const [screen, arg] = stack[stack.length - 1] || ["home"];
+  document.getElementById("backBtn").hidden = screen === "home";
+  $app.replaceChildren();
+  document.querySelectorAll(".bar").forEach(b => b.remove());
+  window.scrollTo(0, 0);
+  SCREENS[screen](arg || {});
+}
+function setTitle(t) { document.getElementById("title").textContent = t; }
+function bar(...btns) { document.body.append(h("div", { class: "bar" }, btns)); }
+
+/* Idle: return to home after 3 minutes untouched */
+let idleT;
+function resetIdle() { clearTimeout(idleT); idleT = setTimeout(() => { if (stack.length > 1) home(); }, 180000); }
+["pointerdown", "keydown"].forEach(e => document.addEventListener(e, resetIdle)); resetIdle();
+
+/* ============ Screens ============ */
+const SCREENS = {};
+
+SCREENS.home = () => {
+  setTitle(db.settings.farmName || "Shed");
+  const sick = openSick().sort((a, b) => b.at - a.at);
+  for (const s of sick) {
+    $app.append(h("div", { class: "alert" },
+      h("div", { style: "font-size:44px" }, "⚠️"),
+      h("div", { class: "txt" },
+        h("b", {}, s.tag ? "No. " + s.tag : "Unknown animal"), " · ", penName(s.penId), h("br"),
+        s.signs.join(", "), s.note ? " · " + s.note : "", h("br"),
+        h("span", { class: "muted" }, fmtWhen(s.at) + (s.by ? " · by " + s.by : "") + (s.status === "vet" ? " · 🩺 vet called" : ""))),
+      s.status !== "vet" ? h("button", { class: "vet-btn", onclick: () => { s.status = "vet"; save(); notify("🩺 Vet called for " + (s.tag ? "No. " + s.tag : "animal in " + penName(s.penId)), s.signs.join(", "), 3, "routine"); render(); toast("Marked: vet called"); } }, "🩺 Vet called") : null,
+      h("button", { class: "ok-btn", onclick: () => confirmBox("Is No. " + (s.tag || "?") + " better?", "✓ Yes, better", () => { s.status = "ok"; s.closedAt = Date.now(); save(); notify("✅ " + (s.tag ? "No. " + s.tag : "Animal in " + penName(s.penId)) + " is better", "Was: " + s.signs.join(", "), 3, "routine"); toast("Marked better 👍"); }) }, "✓ Better")
+    ));
+  }
+  const fedToday = penId => db.feed.filter(f => f.penId === penId && isToday(f.at)).reduce((t, f) => t + f.amount, 0);
+  const balesToday = db.bales.filter(b => isToday(b.at)).length;
+  $app.append(h("div", { class: "tiles" },
+    h("button", { class: "tile t-pens", onclick: () => go("pens") }, h("span", { class: "ico" }, "🐄"), "Pens", h("small", {}, db.animals.length + " cattle in " + pens().length + " pens")),
+    h("button", { class: "tile t-feed", onclick: () => go("feed") }, h("span", { class: "ico" }, "🌾"), "Feed " + (db.settings.feedName || ""), h("small", {}, pens().filter(p => fedToday(p.id) > 0).length + " of " + pens().length + " pens fed today")),
+    h("button", { class: "tile t-bale", onclick: () => go("bale") }, h("span", { class: "ico" }, "🟫"), "New bale", h("small", {}, balesToday + " put in today")),
+    h("button", { class: "tile t-sick", onclick: () => go("sick") }, h("span", { class: "ico" }, "⚠️"), "Something off", h("small", {}, sick.length ? sick.length + " being watched" : "All OK"))
+  ));
+  $app.append(h("h2", {}, "Today"));
+  $app.append(h("div", { class: "today" }, pens().map(p => {
+    const f = fedToday(p.id), lastBale = db.bales.filter(b => b.penId === p.id).sort((a, b) => b.at - a.at)[0];
+    return h("div", { class: "card" },
+      h("div", { class: "pen" }, p.name), h("div", { class: "v" }, animalsIn(p.id).length + " head"),
+      h("div", { class: "v" + (f ? "" : " none") }, f ? "🌾 " + amt(f) : "🌾 not fed yet"),
+      h("div", { class: "v" }, lastBale ? "🟫 " + lastBale.type + " " + fmtWhen(lastBale.at).toLowerCase() : "🟫 no bale logged"));
+  })));
+  $app.append(h("div", { class: "foot" },
+    h("button", { onclick: () => go("history") }, "📋 History"),
+    h("button", { onclick: () => go("settings") }, "⚙️ Settings"),
+    db.outbox.length ? h("button", { onclick: flushOutbox }, "📶 " + db.outbox.length + " alert(s) waiting to send") : null));
+};
+
+/* ---- Pens ---- */
+SCREENS.pens = () => {
+  setTitle("🐄 Pens");
+  $app.append(penGrid(p => {
+    const n = animalsIn(p.id), sick = n.filter(a => isSick(a.id)).length;
+    return h("button", { class: "big" + (sick ? " warn" : ""), onclick: () => go("pen", { penId: p.id }) },
+      p.name, h("small", {}, n.length + " head" + (sick ? " · ⚠️ " + sick + " off" : "")));
+  }));
+  $app.append(h("div", { class: "foot" }, h("button", { onclick: () => go("editPens") }, "✏️ Split, join or rename pens")));
+  const unpenned = db.animals.filter(a => !pens().some(p => p.id === a.penId));
+  if (unpenned.length) {
+    $app.append(h("h2", {}, "Not in a pen"));
+    $app.append(h("div", { class: "chips" }, unpenned.map(a => h("button", { class: "chip", onclick: () => go("animal", { id: a.id }) }, a.tag))));
+  }
+};
+
+SCREENS.pen = ({ penId }) => {
+  setTitle("🐄 " + penName(penId));
+  const list = animalsIn(penId);
+  $app.append(h("div", { class: "step" }, list.length + " head · tap an animal to move it or flag it"));
+  $app.append(h("div", { class: "chips" },
+    list.map(a => h("button", { class: "chip" + (isSick(a.id) ? " sick" : ""), onclick: () => go("animal", { id: a.id }) }, (isSick(a.id) ? "⚠️ " : "") + a.tag)),
+    h("button", { class: "chip big add", style: "min-height:84px", onclick: () => go("addAnimal", { penId }) }, "＋ Add")
+  ));
+  if (list.length > 1) {
+    $app.append(h("div", { class: "foot" }, h("button", { onclick: () => go("moveMany", { penId }) }, "↔️ Move or sell several at once")));
+  }
+};
+
+SCREENS.addAnimal = ({ penId }) => {
+  setTitle("＋ Add to " + penName(penId));
+  let val = "";
+  const disp = h("div", { class: "display" });
+  const show = () => { disp.textContent = val || "—"; saveBtn.disabled = !val; };
+  const saveBtn = h("button", { class: "big primary", onclick: () => {
+    if (db.animals.some(a => a.tag === val)) {
+      const a = db.animals.find(a => a.tag === val);
+      return confirmBox("No. " + val + " is already in " + penName(a.penId) + ". Move it here?", "Move here", () => { moveAnimal(a, penId); toast("Moved No. " + val); });
+    }
+    db.animals.push({ id: uid(), tag: val, penId, added: Date.now() }); save();
+    toast("Added No. " + val + " ✓"); val = ""; show();
+  } }, "✓ Add");
+  $app.append(h("div", { class: "split" },
+    h("div", {}, h("div", { class: "step" }, "Type the tag number (last digits are fine)"), disp,
+      h("div", { class: "step", style: "margin-top:14px" }, "Add as many as you like, then press Back.")),
+    numpad(k => { if (k === "⌫") val = val.slice(0, -1); else if (k === "C") val = ""; else if (val.length < 14) val += k; show(); })));
+  bar(saveBtn); show();
+};
+
+SCREENS.animal = ({ id }) => {
+  const a = db.animals.find(x => x.id === id);
+  if (!a) return back();
+  setTitle("No. " + a.tag + " · " + penName(a.penId));
+  const hist = [
+    ...db.moves.filter(m => m.animalId === id).map(m => ({ at: m.at, t: "Moved " + penName(m.from) + " → " + penName(m.to) })),
+    ...db.sick.filter(s => s.animalId === id).map(s => ({ at: s.at, t: "⚠️ " + s.signs.join(", ") + (s.status === "ok" ? " (better)" : "") }))
+  ].sort((x, y) => y.at - x.at);
+  $app.append(h("div", { class: "grid" },
+    h("button", { class: "big", onclick: () => go("pickPen", { title: "Move No. " + a.tag + " to…", exclude: a.penId, then: pid => { moveAnimal(a, pid); stack.splice(-2, 2); render(); toast("No. " + a.tag + " → " + penName(pid)); } }) }, "↔️ Move pen"),
+    h("button", { class: "big danger", onclick: () => go("sickSigns", { penId: a.penId, animalId: a.id }) }, "⚠️ Something off"),
+    h("button", { class: "big", onclick: () => go("pickReason", { a }) }, "🚚 Gone", h("small", {}, "sold / died / moved off farm")),
+    h("button", { class: "big", onclick: () => go("editTag", { id: a.id }) }, "✏️ Fix tag number")
+  ));
+  $app.append(h("h2", {}, "History"));
+  $app.append(h("ul", { class: "log" }, hist.length ? hist.map(x => h("li", {}, h("span", { class: "when" }, fmtWhen(x.at)), x.t))
+    : h("li", { class: "muted" }, "In since " + fmtWhen(a.added))));
+};
+
+SCREENS.pickReason = ({ a, many }) => {
+  const list = many || [a];
+  setTitle(list.length === 1 ? "No. " + list[0].tag + " gone" : list.length + " head gone");
+  $app.append(h("div", { class: "grid" }, ["Sold", "Died", "Moved off farm", "Added by mistake"].map(r =>
+    h("button", { class: "big", onclick: () => {
+      for (const a of list) {
+        db.animals = db.animals.filter(x => x.id !== a.id);
+        if (r !== "Added by mistake") db.moves.push({ id: uid(), animalId: a.id, tag: a.tag, from: a.penId, to: r, at: Date.now() });
+        openSick().filter(s => s.animalId === a.id).forEach(s => { s.status = "ok"; s.closedAt = Date.now(); });
+      }
+      save(); stack.splice(-2, 2); render(); toast(list.length === 1 ? "No. " + list[0].tag + ": " + r.toLowerCase() : list.length + " head: " + r.toLowerCase());
+    } }, r))));
+};
+
+function moveAnimal(a, to) {
+  db.moves.push({ id: uid(), animalId: a.id, tag: a.tag, from: a.penId, to, at: Date.now() });
+  a.penId = to;
+  openSick().filter(s => s.animalId === a.id).forEach(s => s.penId = to);
+  save();
+}
+
+SCREENS.moveMany = ({ penId }) => {
+  setTitle("↔️ Move from " + penName(penId));
+  const sel = new Set();
+  const goneBtn = h("button", { class: "big", disabled: true, onclick: () => go("pickReason", { many: db.animals.filter(a => sel.has(a.id)) }) }, "🚚 Gone");
+  const nextBtn = h("button", { class: "big primary", disabled: true, onclick: () => go("pickPen", {
+    title: "Move " + sel.size + " to…", exclude: penId,
+    then: to => { db.animals.filter(a => sel.has(a.id)).forEach(a => moveAnimal(a, to)); stack.splice(-2, 2); render(); toast(sel.size + " moved to " + penName(to)); } }) }, "Next ▶");
+  $app.append(h("div", { class: "step" }, "Tap each one, then move them or mark them gone (sold)"));
+  $app.append(h("div", { class: "chips" }, animalsIn(penId).map(a => {
+    const b = h("button", { class: "chip", onclick: () => {
+      sel.has(a.id) ? sel.delete(a.id) : sel.add(a.id);
+      b.classList.toggle("sel", sel.has(a.id)); nextBtn.disabled = goneBtn.disabled = !sel.size; nextBtn.textContent = sel.size ? "Move " + sel.size + " to… ▶" : "Move to… ▶";
+    } }, a.tag);
+    return b;
+  })));
+  nextBtn.textContent = "Move to… ▶";
+  bar(goneBtn, nextBtn);
+};
+
+SCREENS.pickPen = ({ title, exclude, then, sub }) => {
+  setTitle(title);
+  if (sub) $app.append(h("div", { class: "step" }, sub));
+  $app.append(penGrid(p => p.id === exclude ? h("button", { class: "big", disabled: true, style: "opacity:.35" }, p.name, h("small", {}, "here now"))
+    : h("button", { class: "big", onclick: () => then(p.id) }, p.name, h("small", {}, animalsIn(p.id).length + " head"))));
+};
+
+/* ---- Edit pens: split 2 → 2a / 2b, join back, rename, move side ---- */
+const baseOf = name => { const m = name.match(/^(.*\d)\s*[a-z]$/i); return m ? m[1] : name; };
+const siblingsOf = p => pens().filter(x => baseOf(x.name) === baseOf(p.name));
+function splitPen(p) {
+  const base = baseOf(p.name), sib = siblingsOf(p);
+  if (sib.length === 1) p.name = base + "a";
+  const letter = String.fromCharCode(97 + sib.length);
+  const last = sib[sib.length - 1];
+  db.pens.splice(db.pens.indexOf(last) + 1, 0, { id: uid(), name: base + letter, side: p.side });
+  save();
+}
+function joinPen(p) {
+  const sib = siblingsOf(p), into = sib.find(x => x !== p);
+  animalsIn(p.id).forEach(a => moveAnimal(a, into.id));
+  p.archived = true;
+  const left = siblingsOf(into);
+  if (left.length === 1) into.name = baseOf(into.name);
+  else left.forEach((x, i) => x.name = baseOf(x.name) + String.fromCharCode(97 + i));
+  save();
+}
+SCREENS.editPens = () => {
+  setTitle("✏️ Pens");
+  $app.append(h("div", { class: "step" }, "Split a pen into a and b, join it back, rename it or move it to the other side."));
+  for (const p of pens()) {
+    const sib = siblingsOf(p);
+    $app.append(h("div", { class: "card row", style: "margin-bottom:12px" },
+      h("input", { type: "text", value: p.name, style: "flex:1;min-width:160px", onchange: e => { p.name = e.target.value.trim() || p.name; save(); toast("Saved"); } }),
+      h("button", { class: "big", style: "min-height:64px;min-width:130px;font-size:20px", onclick: () => { p.side = p.side === "Left" ? "Right" : "Left"; save(); render(); } }, p.side === "Left" ? "◀ Left" : "Right ▶"),
+      h("button", { class: "big", style: "min-height:64px;min-width:120px;font-size:20px", onclick: () => { splitPen(p); render(); toast("Split ✓"); } }, "✂️ Split"),
+      sib.length > 1 ? h("button", { class: "big", style: "min-height:64px;min-width:140px;font-size:20px", onclick: () => {
+        const into = sib.find(x => x !== p), n = animalsIn(p.id).length;
+        confirmBox("Join " + p.name + " back into " + into.name + "?" + (n ? " Its " + n + " head move to " + into.name + "." : ""), "Join", () => { joinPen(p); toast("Joined ✓"); });
+      } }, "🔗 Join back") : null,
+      sib.length === 1 ? h("button", { class: "big", style: "min-height:64px;min-width:120px;font-size:20px", onclick: () => {
+        if (animalsIn(p.id).length) return toast("Move the cattle out of " + p.name + " first", true);
+        confirmBox("Remove " + p.name + "?", "Remove", () => { p.archived = true; save(); });
+      } }, "🗑 Remove") : null));
+  }
+  $app.append(h("button", { class: "big add", style: "min-height:80px;width:100%", onclick: () => {
+    const nums = pens().map(p => parseInt(baseOf(p.name).replace(/\D/g, ""), 10)).filter(n => n > 0);
+    db.pens.push({ id: uid(), name: "Pen " + ((nums.length ? Math.max(...nums) : 0) + 1), side: "Right" }); save(); render();
+  } }, "＋ Add a new pen"));
+};
+
+SCREENS.editTag = ({ id }) => {
+  const a = db.animals.find(x => x.id === id);
+  if (!a) return back();
+  setTitle("✏️ Fix tag No. " + a.tag);
+  let val = a.tag;
+  const disp = h("div", { class: "display" });
+  const saveBtn = h("button", { class: "big primary", onclick: () => {
+    if (db.animals.some(x => x.tag === val && x.id !== a.id)) return toast("No. " + val + " is already on the list", true);
+    a.tag = val; save(); back(); toast("Saved No. " + val);
+  } }, "✓ Save");
+  const show = () => { disp.textContent = val || "—"; saveBtn.disabled = !val; };
+  $app.append(h("div", { class: "split" }, h("div", {}, h("div", { class: "step" }, "Correct the tag number"), disp),
+    numpad(k => { if (k === "⌫") val = val.slice(0, -1); else if (k === "C") val = ""; else if (val.length < 14) val += k; show(); })));
+  bar(saveBtn); show();
+};
+
+/* ---- Feed ---- */
+SCREENS.feed = () => {
+  setTitle("🌾 Feed " + (db.settings.feedName || "") + " · pick a pen");
+  $app.append(penGrid(p => {
+    const f = db.feed.filter(x => x.penId === p.id && isToday(x.at)).reduce((t, x) => t + x.amount, 0);
+    return h("button", { class: "big" + (f ? " sel" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
+      p.name, h("small", {}, f ? "✓ " + amt(f) + " today" : "not fed yet"));
+  }));
+};
+
+SCREENS.feedAmount = ({ penId }) => {
+  const u = db.settings.feedUnit;
+  setTitle("🌾 " + penName(penId) + " · how much?");
+  let val = "";
+  const disp = h("div", { class: "display" });
+  const saveBtn = h("button", { class: "big primary", onclick: () => logFeed(Number(val)) }, "✓ Save");
+  const show = () => { disp.replaceChildren(val ? nice(Number(val)) : "0", " ", h("span", { class: "unit" }, u)); saveBtn.disabled = !(Number(val) > 0); };
+  function logFeed(n) {
+    if (!(n > 0)) return;
+    db.feed.push({ id: uid(), penId, amount: n, at: Date.now() }); save();
+    notify("🌾 " + penName(penId) + " fed", feedLabel(n), 2, "routine");
+    back(); toast("🌾 " + penName(penId) + ": " + amt(n) + " ✓");
+  }
+  const last = db.feed.filter(f => f.penId === penId).sort((a, b) => b.at - a.at)[0];
+  $app.append(h("div", { class: "split" },
+    h("div", {},
+      h("div", { class: "step" }, "Tap an amount to save straight away"),
+      h("div", { class: "grid", style: "grid-template-columns:repeat(2,1fr)" },
+        (last ? [last.amount] : []).concat(db.settings.feedPresets.filter(p => !last || p !== last.amount)).map((p, i) =>
+          h("button", { class: "big" + (last && i === 0 ? " sel" : ""), onclick: () => logFeed(p) }, amt(p), last && i === 0 ? h("small", {}, "same as last time") : null))),
+      h("div", { class: "step", style: "margin-top:18px" }, last ? "Last fed " + fmtWhen(last.at).toLowerCase() + ": " + amt(last.amount) : "")),
+    h("div", {}, h("div", { class: "step" }, "…or type another amount"), disp,
+      numpad(k => { if (k === "⌫") val = val.slice(0, -1); else if (k === "½") val = String(parseInt(val || "0", 10)) + ".5"; else if (val.includes(".")) return; else if (val.length < 5) val += k; show(); }, "½"))));
+  bar(saveBtn); show();
+};
+
+/* ---- Bales ---- */
+SCREENS.bale = () => {
+  setTitle("🟫 New bale · which pen?");
+  $app.append(penGrid(p => {
+    const last = db.bales.filter(b => b.penId === p.id).sort((a, b) => b.at - a.at)[0];
+    return h("button", { class: "big", onclick: () => {
+      const types = db.settings.baleTypes;
+      if (types.length <= 1) return logBale(p.id, types[0] || "Bale");
+      go("baleType", { penId: p.id });
+    } }, p.name, h("small", {}, last ? "last: " + fmtWhen(last.at).toLowerCase() : "none logged"));
+  }));
+};
+SCREENS.baleType = ({ penId }) => {
+  setTitle("🟫 " + penName(penId) + " · what kind?");
+  $app.append(h("div", { class: "grid" }, db.settings.baleTypes.map(t => h("button", { class: "big", onclick: () => logBale(penId, t) }, t))));
+};
+function logBale(penId, type) {
+  db.bales.push({ id: uid(), penId, type, at: Date.now() }); save();
+  notify("🟫 New bale in " + penName(penId), type, 2, "routine");
+  home(); toast("🟫 " + type + " bale in " + penName(penId) + " ✓");
+}
+
+/* ---- Sickness ---- */
+SCREENS.sick = () => {
+  setTitle("⚠️ Something off · which pen?");
+  $app.append(penGrid(p =>
+    h("button", { class: "big", onclick: () => go("sickAnimal", { penId: p.id }) }, p.name, h("small", {}, animalsIn(p.id).length + " head"))));
+};
+SCREENS.sickAnimal = ({ penId }) => {
+  setTitle("⚠️ " + penName(penId) + " · which one?");
+  $app.append(h("div", { class: "chips" },
+    animalsIn(penId).map(a => h("button", { class: "chip" + (isSick(a.id) ? " sick" : ""), onclick: () => go("sickSigns", { penId, animalId: a.id }) }, a.tag)),
+    h("button", { class: "chip", style: "font-size:20px", onclick: () => go("sickSigns", { penId, animalId: null }) }, "❓ Not sure / no tag")));
+};
+const SIGNS = ["Off feed", "Dull / off form", "Coughing", "Fast breathing", "Scour", "Lame", "Bloated", "Snotty nose", "Swelling", "Down / won't get up", "Other"];
+SCREENS.sickSigns = ({ penId, animalId }) => {
+  const a = db.animals.find(x => x.id === animalId);
+  setTitle("⚠️ " + (a ? "No. " + a.tag : penName(penId)) + " · what's wrong?");
+  const sel = new Set();
+  const nextBtn = h("button", { class: "big danger", disabled: true, onclick: () => {
+    if (db.settings.family.length) go("sickWho", { penId, animal: a, signs: [...sel] });
+    else submitSick({ penId, animal: a, signs: [...sel], by: "" });
+  } }, "Next ▶");
+  $app.append(h("div", { class: "step" }, "Tap all that fit"));
+  $app.append(h("div", { class: "grid" }, SIGNS.map(s => {
+    const b = h("button", { class: "big", style: "min-height:100px", onclick: () => {
+      sel.has(s) ? sel.delete(s) : sel.add(s); b.classList.toggle("sel", sel.has(s)); nextBtn.disabled = !sel.size;
+    } }, s);
+    return b;
+  })));
+  bar(nextBtn);
+};
+SCREENS.sickWho = (args) => {
+  setTitle("⚠️ Who's reporting?");
+  $app.append(h("div", { class: "grid" },
+    db.settings.family.map(n => h("button", { class: "big", onclick: () => submitSick({ ...args, by: n }) }, n)),
+    h("button", { class: "big", onclick: () => submitSick({ ...args, by: "" }) }, h("small", {}, "skip"))));
+};
+function submitSick({ penId, animal, signs, by }) {
+  const s = { id: uid(), animalId: animal ? animal.id : null, tag: animal ? animal.tag : "", penId, signs, note: "", by, at: Date.now(), status: "open" };
+  db.sick.push(s); save();
+  const title = "⚠️ " + (s.tag ? "No. " + s.tag : "Animal") + " in " + penName(penId) + " is off";
+  const body = signs.join(", ") + (by ? " (reported by " + by + ")" : "");
+  const sent = notify(title, body, 5, "sick");
+  stack = [["home"], ["sickDone", { title, body, sent }]]; render();
+}
+SCREENS.sickDone = ({ title, body, sent }) => {
+  setTitle("⚠️ Saved");
+  $app.append(h("div", { class: "card", style: "font-size:24px" }, h("b", {}, title), h("br"), body));
+  $app.append(h("h2", {}, sent ? "📲 Family phones are being alerted" : "Tell the family"));
+  if (!db.settings.ntfyTopic) $app.append(h("div", { class: "step" }, "Tip: set up phone alerts in ⚙️ Settings so everyone gets told automatically."));
+  $app.append(h("div", { class: "grid" },
+    db.settings.whatsapp ? h("button", { class: "big", style: "background:#25d366;color:#fff;border-color:#25d366;box-shadow:0 4px 0 #128c4a",
+      onclick: () => window.open("https://wa.me/?text=" + encodeURIComponent(title + "\n" + body), "_blank") }, "💬 Send to WhatsApp") : null,
+    h("button", { class: "big primary", onclick: home }, "✓ Done")));
+};
+
+/* ---- Alerts (ntfy) ---- */
+/* kind: "sick" always sends; "routine" (feed, bales, vet) only if ntfyAll is on */
+function notify(title, body, priority, kind) {
+  if (!db.settings.ntfyTopic || (kind === "routine" && !db.settings.ntfyAll)) return false;
+  db.outbox.push({ title, body, priority, at: Date.now() }); save(); flushOutbox(true); return true;
+}
+/* Evening round-up at 7pm, so phones see what was / wasn't done today */
+function eveningCheck() {
+  const now = new Date();
+  if (!db.settings.eveningSummary || now.getHours() < 19 || db.lastSummary === dayKey(now)) return;
+  db.lastSummary = dayKey(now); save();
+  const lines = pens().map(p => {
+    const f = db.feed.filter(x => x.penId === p.id && isToday(x.at)).reduce((t, x) => t + x.amount, 0);
+    return (f ? "✅ " : "❌ ") + p.name + ": " + (f ? amt(f) : "NOT FED");
+  });
+  const lb = db.bales.slice().sort((a, b) => b.at - a.at)[0];
+  lines.push("🟫 Last bale: " + (lb ? penName(lb.penId) + ", " + fmtWhen(lb.at).toLowerCase() : "none logged"));
+  const sick = openSick();
+  lines.push(sick.length ? "⚠️ Watching: " + sick.map(s => s.tag ? "No. " + s.tag : penName(s.penId)).join(", ") : "👍 No sick animals");
+  notify("📋 Shed round-up for today", lines.join("\n"), 3, "summary");
+}
+setInterval(eveningCheck, 60000);
+let flushing = false;
+async function flushOutbox(quiet) {
+  if (flushing || !db.settings.ntfyTopic || !db.outbox.length) return;
+  flushing = true;
+  try {
+    while (db.outbox.length) {
+      const m = db.outbox[0];
+      const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: db.settings.ntfyTopic, title: m.title, message: m.body, priority: m.priority || 5 }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      db.outbox.shift(); save();
+    }
+    if (!quiet) toast("📲 Alerts sent");
+  } catch (e) {
+    toast("📶 No signal: alert will send when back online", true);
+  } finally { flushing = false; if ((stack[stack.length-1]||[])[0] === "home") render(); }
+}
+window.addEventListener("online", () => flushOutbox(true));
+setInterval(() => flushOutbox(true), 60000);
+
+/* ---- History ---- */
+SCREENS.history = () => {
+  setTitle("📋 History");
+  const u = db.settings.feedUnit;
+  const items = [
+    ...db.feed.map(x => ({ at: x.at, ico: "🌾", t: penName(x.penId) + ": " + feedLabel(x.amount), arr: "feed", id: x.id })),
+    ...db.bales.map(x => ({ at: x.at, ico: "🟫", t: x.type + " bale · " + penName(x.penId), arr: "bales", id: x.id })),
+    ...db.sick.map(x => ({ at: x.at, ico: "⚠️", t: (x.tag ? "No. " + x.tag : "Animal") + " · " + penName(x.penId) + " · " + x.signs.join(", ") + (x.status === "ok" ? " (better)" : "") + (x.by ? " · " + x.by : ""), arr: "sick", id: x.id })),
+    ...db.moves.map(x => ({ at: x.at, ico: "↔️", t: "No. " + x.tag + ": " + penName(x.from) + " → " + penName(x.to), arr: "moves", id: x.id }))
+  ].sort((a, b) => b.at - a.at).slice(0, 200);
+  $app.append(h("div", { class: "step" }, "Last 200 entries. Tap ✕ to undo a mistake."));
+  $app.append(h("ul", { class: "log" }, items.length ? items.map(x => h("li", {},
+    h("span", { class: "when" }, fmtWhen(x.at)), h("span", {}, x.ico + " " + x.t),
+    x.arr !== "moves" ? h("button", { class: "del", onclick: () => confirmBox("Remove this entry?", "Remove", () => { db[x.arr] = db[x.arr].filter(y => y.id !== x.id); save(); }) }, "✕") : null))
+    : h("li", { class: "muted" }, "Nothing logged yet")));
+};
+
+/* ---- Settings ---- */
+SCREENS.settings = () => {
+  setTitle("⚙️ Settings");
+  const s = db.settings;
+  const field = (label, val, onchange, type) => [h("label", { class: "f" }, label),
+    h("input", { type: type || "text", value: val, onchange: e => { onchange(e.target.value); save(); toast("Saved"); } })];
+  $app.append(h("div", { class: "card" },
+    field("Name at top of screen", s.farmName, v => s.farmName = v.trim() || "Shed"),
+    field("What you feed (e.g. nuts, ration)", s.feedName, v => s.feedName = v.trim()),
+    field("Measured in (buckets, scoops, kg…)", s.feedUnit, v => s.feedUnit = v.trim() || "buckets"),
+    field("Quick feed amounts (comma separated)", s.feedPresets.join(", "), v => s.feedPresets = v.split(",").map(Number).filter(n => n > 0)),
+    field("Bale types (comma separated)", s.baleTypes.join(", "), v => s.baleTypes = v.split(",").map(x => x.trim()).filter(Boolean)),
+    field("Family names (comma separated, shown when reporting)", s.family.join(", "), v => s.family = v.split(",").map(x => x.trim()).filter(Boolean))
+  ));
+  $app.append(h("h2", {}, "📲 Family phone alerts"));
+  const topicCard = h("div", { class: "card" });
+  const drawTopic = () => topicCard.replaceChildren(
+    h("div", {}, "Each family member installs the free ", h("b", {}, "ntfy"), " app (Play Store / App Store), taps ＋, and subscribes to this code:"),
+    h("div", { class: "display", style: "font-size:34px;margin:14px 0" }, s.ntfyTopic || "(not set up)"),
+    h("div", { class: "row" },
+      h("button", { class: "big", style: "min-height:70px;flex:1", onclick: () => { s.ntfyTopic = "shed-" + crypto.getRandomValues(new Uint32Array(2)).reduce((t, n) => t + n.toString(36), ""); save(); drawTopic(); } }, s.ntfyTopic ? "New code" : "Create code"),
+      s.ntfyTopic ? h("button", { class: "big primary", style: "min-height:70px;flex:1", onclick: async () => {
+        db.outbox.push({ title: "✅ Shed tracker test", body: "Alerts are working on this phone.", priority: 4, at: Date.now() }); save(); await flushOutbox();
+      } }, "Send test alert") : null,
+      s.ntfyTopic ? h("button", { class: "big", style: "min-height:70px;flex:1", onclick: () => { s.ntfyTopic = ""; save(); drawTopic(); } }, "Turn off") : null),
+    h("label", { class: "row", style: "margin-top:16px;font-size:20px" },
+      h("input", { type: "checkbox", style: "width:32px;height:32px", checked: s.whatsapp, onchange: e => { s.whatsapp = e.target.checked; save(); } }),
+      "Also show a 'Send to WhatsApp' button after reporting"),
+    h("label", { class: "row", style: "margin-top:12px;font-size:20px" },
+      h("input", { type: "checkbox", style: "width:32px;height:32px", checked: s.ntfyAll, onchange: e => { s.ntfyAll = e.target.checked; save(); } }),
+      "Also send quiet updates when a pen is fed or a bale goes in"),
+    h("label", { class: "row", style: "margin-top:12px;font-size:20px" },
+      h("input", { type: "checkbox", style: "width:32px;height:32px", checked: s.eveningSummary, onchange: e => { s.eveningSummary = e.target.checked; save(); } }),
+      "Send a round-up at 7pm (which pens were fed, last bale, sick list)"));
+  drawTopic();
+  $app.append(topicCard);
+
+  $app.append(h("h2", {}, "Pens"));
+  $app.append(h("button", { class: "big", style: "min-height:80px;width:100%", onclick: () => go("editPens") }, "✏️ Split, join, rename or add pens"));
+
+  $app.append(h("h2", {}, "Backup"));
+  $app.append(h("div", { class: "step" }, "Everything is saved on this tablet. Make a backup now and then."));
+  const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async e => {
+    try { const d = JSON.parse(await e.target.files[0].text()); if (!d.pens) throw 0;
+      confirmBox("Replace everything on this tablet with the backup?", "Restore", () => { db = Object.assign(structuredClone(DEFAULT), d); save(); stack = [["home"]]; toast("Restored ✓"); });
+    } catch (_) { toast("That file isn't a backup", true); } } });
+  $app.append(file, h("div", { class: "foot" },
+    h("button", { onclick: () => {
+      const blob = new Blob([JSON.stringify(db, null, 1)], { type: "application/json" });
+      const a = h("a", { href: URL.createObjectURL(blob), download: "shed-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); a.click();
+    } }, "💾 Save backup file"),
+    h("button", { onclick: () => {
+      const rows = [["date", "time", "type", "pen", "detail"]];
+      const d = t => new Date(t);
+      db.feed.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "feed", penName(x.penId), x.amount + " " + s.feedUnit]));
+      db.bales.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "bale", penName(x.penId), x.type]));
+      db.sick.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "sick", penName(x.penId), (x.tag || "?") + ": " + x.signs.join("; ") + " [" + x.status + "]"]));
+      const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+      const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "shed-log.csv" }); a.click();
+    } }, "📊 Export log for spreadsheet"),
+    h("button", { onclick: () => file.click() }, "📂 Restore from backup")));
+};
+
+/* ---- Shared widgets ---- */
+function numpad(onKey, extra) {
+  return h("div", { class: "pad" }, ["1","2","3","4","5","6","7","8","9",extra || "C","0","⌫"].map(k =>
+    h("button", { class: "key", onclick: () => onKey(k) }, k)));
+}
+function confirmBox(q, yes, fn) {
+  go("confirm", { q, yes, fn });
+}
+SCREENS.confirm = ({ q, yes, fn }) => {
+  setTitle("Are you sure?");
+  $app.append(h("div", { class: "card", style: "font-size:28px;font-weight:700;margin-bottom:18px" }, q));
+  $app.append(h("div", { class: "grid", style: "grid-template-columns:1fr 1fr" },
+    h("button", { class: "big", onclick: back }, "✕ No"),
+    h("button", { class: "big primary", onclick: () => { stack.pop(); fn(); render(); } }, yes)));
+};
+
+/* ============ Start ============ */
+stack = [["home"]]; render();
+flushOutbox(true);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
