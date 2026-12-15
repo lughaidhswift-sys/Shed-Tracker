@@ -566,9 +566,13 @@ SCREENS.baleType = ({ penId }) => {
   $app.append(h("div", { class: "grid" }, db.settings.baleTypes.map(t => h("button", { class: "big", onclick: () => logBale(penId, t) }, t))));
 };
 function logBale(penId, type) {
-  db.bales.push({ id: uid(), penId, type, at: Date.now() }); save();
-  notify("🟫 New bale in " + penName(penId), type, 2, "routine");
-  home(); toast("🟫 " + type + " bale in " + penName(penId) + " ✓");
+  const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
+  confirmBox("Put a " + type.toLowerCase() + " bale in the " + penName(penId).replace(/^laneway/, "laneway") + "?" +
+    (lb ? "  (Last bale: " + fmtWhen(lb.at).toLowerCase() + ")" : ""), "✓ Yes, bale is in", () => {
+    db.bales.push({ id: uid(), penId, type, at: Date.now() }); save();
+    notify("🟫 New bale in " + penName(penId), type, 2, "routine");
+    stack = [["home"]]; toast("🟫 " + type + " bale in " + penName(penId) + " ✓");
+  });
 }
 
 /* ---- Sickness ---- */
