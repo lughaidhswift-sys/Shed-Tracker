@@ -26,7 +26,7 @@
   header .clock { font-size: 20px; opacity: .85; }
   .back { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 14px;
     font-size: 24px; font-weight: 700; padding: 12px 22px; min-height: 56px; }
-  main { padding: 18px; max-width: 1400px; margin: 0 auto; padding-bottom: 120px; }
+  main { padding: 14px 18px; max-width: 1400px; margin: 0 auto; padding-bottom: 40px; }
   button { font: inherit; cursor: pointer; touch-action: manipulation; }
   .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .tile { border: 0; border-radius: 24px; color: #fff; min-height: 190px; padding: 20px;
@@ -51,6 +51,41 @@
   .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .sides h3 { margin: 0 0 10px; font-size: 20px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
   .sides .col { display: grid; gap: 14px; align-content: start; }
+  /* ---- Shed plan ---- */
+  .shed { display: grid; grid-template-columns: 1fr 210px 1fr; grid-template-rows: 1fr auto;
+    height: calc(100vh - 225px); min-height: 460px; border: 6px solid #4a4a44; border-bottom: 0;
+    border-radius: 14px 14px 0 0; background: #e9e4d8; }
+  .side { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+  .bay { flex: 1; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+  .cell { flex: 1; position: relative; display: flex; min-height: 0; border-radius: 12px; overflow: hidden;
+    background: #fff; border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+  .side.right .cell { flex-direction: row-reverse; }
+  .cell.warn { border-color: var(--red); background: #fdf0ee; }
+  .cell .penbtn { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 4px; padding: 6px; color: var(--ink); }
+  .cell .penbtn b { font-size: 30px; }
+  .cell .penbtn span { font-size: 19px; color: var(--muted); }
+  .cell .penbtn .sk { color: var(--red); font-weight: 800; }
+  .cell .feedbtn { width: 150px; border: 0; border-left: 6px solid #c9b27a; background: #fff6e0; color: #6b4a00;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-weight: 800; padding: 4px; }
+  .side.right .cell .feedbtn { border-left: 0; border-right: 6px solid #c9b27a; }
+  .cell .feedbtn .plus { font-size: 44px; line-height: 1; }
+  .cell .feedbtn small { font-size: 15px; font-weight: 700; text-align: center; }
+  .cell .feedbtn.done { background: #e5f0e3; color: var(--green); }
+  .cell button:active { filter: brightness(.92); }
+  .lane { border: 0; background: repeating-linear-gradient(180deg, #cfc6b2 0 26px, #c6bca6 26px 52px);
+    margin: 6px 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; color: #3d3527; font-weight: 800; font-size: 22px; text-align: center; padding: 8px; }
+  .lane .ico { font-size: 56px; }
+  .lane small { font-size: 16px; font-weight: 600; }
+  .door { grid-column: 1 / -1; background: #4a4a44; color: #fff; text-align: center; font-weight: 800;
+    letter-spacing: 3px; font-size: 17px; padding: 6px; display: grid; grid-template-columns: 1fr 210px 1fr; }
+  .door .gap { background: var(--bg); color: #4a4a44; border-radius: 0 0 6px 6px; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .actions .big { min-height: 96px; font-size: 22px; }
+  @media (max-width: 900px) { .shed { grid-template-columns: 1fr 120px 1fr; } .door { grid-template-columns: 1fr 120px 1fr; }
+    .cell .feedbtn { width: 96px; } .cell .penbtn b { font-size: 24px; } .lane .ico { font-size: 40px; } .lane { font-size: 18px; }
+    .actions { grid-template-columns: 1fr 1fr; } }
   .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .chip { border: 3px solid var(--line); background: var(--card); border-radius: 16px; min-height: 84px;
     font-size: 28px; font-weight: 800; box-shadow: 0 4px 0 var(--line); padding: 8px; }
@@ -95,7 +130,7 @@
     padding: 12px 18px; display: flex; gap: 14px; justify-content: flex-end; z-index: 4; }
   .bar .big { min-height: 84px; min-width: 260px; }
   .bar .big[disabled] { opacity: .4; }
-  .foot { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .foot { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
   .foot button { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 20px;
     font-size: 19px; font-weight: 700; min-height: 60px; }
   .step { font-size: 22px; color: var(--muted); margin: 4px 0 12px; font-weight: 600; }
@@ -177,11 +212,22 @@ function fmtWhen(t) {
   if (dayKey(t) === dayKey(y)) return "Yesterday " + time;
   return d.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" }) + " " + time;
 }
-const penName = id => (db.pens.find(p => p.id === id) || { name: id || "?" }).name;
+const penName = id => LANE[id] || (db.pens.find(p => p.id === id) || { name: id || "?" }).name;
 const pens = () => db.pens.filter(p => !p.archived);
 const nice = n => { const w = Math.floor(n), f = Math.round((n - w) * 100) / 100; return f === 0.5 ? (w ? w + "½" : "½") : String(n); };
 const amt = n => { const u = db.settings.feedUnit; return nice(n) + " " + (n <= 1 && /s$/.test(u) ? u.slice(0, -1) : u); };
 const feedLabel = n => amt(n) + (db.settings.feedName ? " of " + db.settings.feedName : "");
+/* Bays on one side, back of shed first; split pens (2a, 2b) share a bay */
+function groupsOf(side) {
+  const out = [], idx = {};
+  for (const p of pens().filter(p => p.side === side)) {
+    const b = baseOf(p.name);
+    if (!(b in idx)) { idx[b] = out.length; out.push([]); }
+    out[idx[b]].push(p);
+  }
+  return out;
+}
+const LANE = { "lane": "laneway (both sides)", "lane-L": "laneway (left side)", "lane-R": "laneway (right side)" };
 /* Pens laid out as in the shed: left side and right side */
 function penGrid(makeBtn) {
   const sides = ["Left", "Right"].map(side => pens().filter(p => p.side === side));
@@ -243,22 +289,27 @@ SCREENS.home = () => {
     ));
   }
   const fedToday = penId => db.feed.filter(f => f.penId === penId && isToday(f.at)).reduce((t, f) => t + f.amount, 0);
-  const balesToday = db.bales.filter(b => isToday(b.at)).length;
-  $app.append(h("div", { class: "tiles" },
-    h("button", { class: "tile t-pens", onclick: () => go("pens") }, h("span", { class: "ico" }, "🐄"), "Pens", h("small", {}, db.animals.length + " cattle in " + pens().length + " pens")),
-    h("button", { class: "tile t-feed", onclick: () => go("feed") }, h("span", { class: "ico" }, "🌾"), "Feed " + (db.settings.feedName || ""), h("small", {}, pens().filter(p => fedToday(p.id) > 0).length + " of " + pens().length + " pens fed today")),
-    h("button", { class: "tile t-bale", onclick: () => go("bale") }, h("span", { class: "ico" }, "🟫"), "New bale", h("small", {}, balesToday + " put in today")),
-    h("button", { class: "tile t-sick", onclick: () => go("sick") }, h("span", { class: "ico" }, "⚠️"), "Something off", h("small", {}, sick.length ? sick.length + " being watched" : "All OK"))
-  ));
-  $app.append(h("h2", {}, "Today"));
-  $app.append(h("div", { class: "today" }, pens().map(p => {
-    const f = fedToday(p.id), lastBale = db.bales.filter(b => b.penId === p.id).sort((a, b) => b.at - a.at)[0];
-    return h("div", { class: "card" },
-      h("div", { class: "pen" }, p.name), h("div", { class: "v" }, animalsIn(p.id).length + " head"),
-      h("div", { class: "v" + (f ? "" : " none") }, f ? "🌾 " + amt(f) : "🌾 not fed yet"),
-      h("div", { class: "v" }, lastBale ? "🟫 " + lastBale.type + " " + fmtWhen(lastBale.at).toLowerCase() : "🟫 no bale logged"));
-  })));
+  const cell = p => {
+    const n = animalsIn(p.id), sk = n.filter(a => isSick(a.id)).length + openSick().filter(x => !x.animalId && x.penId === p.id).length;
+    const f = fedToday(p.id);
+    return h("div", { class: "cell" + (sk ? " warn" : "") },
+      h("button", { class: "penbtn", onclick: () => go("pen", { penId: p.id }) },
+        h("b", {}, p.name), h("span", {}, n.length + " head"), sk ? h("span", { class: "sk" }, "⚠️ " + sk + " off") : null),
+      h("button", { class: "feedbtn" + (f ? " done" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
+        h("span", { class: "plus" }, "＋"), (db.settings.feedName || "Feed"),
+        h("small", {}, f ? "✓ " + amt(f) : "not fed today")));
+  };
+  const side = name => h("div", { class: "side " + name.toLowerCase() }, groupsOf(name).map(g => h("div", { class: "bay" }, g.map(cell))));
+  const lastBale = db.bales.slice().sort((x, y) => y.at - x.at)[0];
+  $app.append(h("div", { class: "shed", style: "height:calc(100vh - " + (225 + sick.length * 128) + "px)" },
+    side("Left"),
+    h("button", { class: "lane", onclick: () => go("bale") },
+      h("span", { class: "ico" }, "🟫"), "Laneway", h("small", {}, "tap when a bale goes in"),
+      h("small", {}, lastBale ? "Last: " + fmtWhen(lastBale.at).toLowerCase() : "no bale logged yet")),
+    side("Right"),
+    h("div", { class: "door" }, h("span", {}), h("span", { class: "gap" }, "▼ DOOR ▼"), h("span", {}))));
   $app.append(h("div", { class: "foot" },
+    h("button", { onclick: () => go("editPens") }, "✏️ Pens: split, join, rename"),
     h("button", { onclick: () => go("history") }, "📋 History"),
     h("button", { onclick: () => go("settings") }, "⚙️ Settings"),
     db.outbox.length ? h("button", { onclick: flushOutbox }, "📶 " + db.outbox.length + " alert(s) waiting to send") : null));
@@ -283,14 +334,16 @@ SCREENS.pens = () => {
 SCREENS.pen = ({ penId }) => {
   setTitle("🐄 " + penName(penId));
   const list = animalsIn(penId);
-  $app.append(h("div", { class: "step" }, list.length + " head · tap an animal to move it or flag it"));
+  $app.append(h("div", { class: "actions" },
+    h("button", { class: "big danger", onclick: () => go("sickAnimal", { penId }) }, "⚠️ Something off"),
+    h("button", { class: "big", onclick: () => go("addAnimal", { penId }) }, "＋ Add cattle"),
+    h("button", { class: "big", disabled: !list.length, style: list.length ? null : "opacity:.4", onclick: () => go("moveMany", { penId }) }, "↔️ Move / sell"),
+    h("button", { class: "big", onclick: () => go("feedAmount", { penId }) }, "🌾 Feed " + (db.settings.feedName || ""))));
+  $app.append(h("div", { class: "step" }, list.length + " head · tap an animal to see it, move it or flag it"));
   $app.append(h("div", { class: "chips" },
     list.map(a => h("button", { class: "chip" + (isSick(a.id) ? " sick" : ""), onclick: () => go("animal", { id: a.id }) }, (isSick(a.id) ? "⚠️ " : "") + a.tag)),
     h("button", { class: "chip big add", style: "min-height:84px", onclick: () => go("addAnimal", { penId }) }, "＋ Add")
   ));
-  if (list.length > 1) {
-    $app.append(h("div", { class: "foot" }, h("button", { onclick: () => go("moveMany", { penId }) }, "↔️ Move or sell several at once")));
-  }
 };
 
 SCREENS.addAnimal = ({ penId }) => {
@@ -399,12 +452,21 @@ function joinPen(p) {
   else left.forEach((x, i) => x.name = baseOf(x.name) + String.fromCharCode(97 + i));
   save();
 }
+function moveBay(p, dir) {
+  const gs = groupsOf(p.side), i = gs.findIndex(g => g.includes(p)), j = i + dir;
+  if (j < 0 || j >= gs.length) return;
+  [gs[i], gs[j]] = [gs[j], gs[i]];
+  const others = db.pens.filter(x => x.archived || x.side !== p.side);
+  db.pens = others.concat(gs.flat()); save();
+}
 SCREENS.editPens = () => {
   setTitle("✏️ Pens");
-  $app.append(h("div", { class: "step" }, "Split a pen into a and b, join it back, rename it or move it to the other side."));
-  for (const p of pens()) {
+  $app.append(h("div", { class: "step" }, "Split a pen into a and b, join it back, rename it, move it to the other side, or use ▲▼ to put it nearer the back or the door."));
+  for (const p of ["Left", "Right"].flatMap(sd => groupsOf(sd).flat())) {
     const sib = siblingsOf(p);
     $app.append(h("div", { class: "card row", style: "margin-bottom:12px" },
+      h("button", { class: "big", style: "min-height:64px;min-width:64px;font-size:22px", onclick: () => { moveBay(p, -1); render(); } }, "▲"),
+      h("button", { class: "big", style: "min-height:64px;min-width:64px;font-size:22px", onclick: () => { moveBay(p, 1); render(); } }, "▼"),
       h("input", { type: "text", value: p.name, style: "flex:1;min-width:160px", onchange: e => { p.name = e.target.value.trim() || p.name; save(); toast("Saved"); } }),
       h("button", { class: "big", style: "min-height:64px;min-width:130px;font-size:20px", onclick: () => { p.side = p.side === "Left" ? "Right" : "Left"; save(); render(); } }, p.side === "Left" ? "◀ Left" : "Right ▶"),
       h("button", { class: "big", style: "min-height:64px;min-width:120px;font-size:20px", onclick: () => { splitPen(p); render(); toast("Split ✓"); } }, "✂️ Split"),
@@ -463,13 +525,19 @@ SCREENS.feedAmount = ({ penId }) => {
     back(); toast("🌾 " + penName(penId) + ": " + amt(n) + " ✓");
   }
   const last = db.feed.filter(f => f.penId === penId).sort((a, b) => b.at - a.at)[0];
+  const yd = new Date(); yd.setDate(yd.getDate() - 1);
+  const yTotal = db.feed.filter(f => f.penId === penId && dayKey(f.at) === dayKey(yd)).reduce((t, f) => t + f.amount, 0);
+  const todayTotal = db.feed.filter(f => f.penId === penId && isToday(f.at)).reduce((t, f) => t + f.amount, 0);
+  const lastDayTotal = last ? db.feed.filter(f => f.penId === penId && dayKey(f.at) === dayKey(last.at)).reduce((t, f) => t + f.amount, 0) : 0;
+  const repeat = yTotal ? { n: yTotal, label: "Same as yesterday" } : (last && !isToday(last.at) ? { n: lastDayTotal, label: "Same as last time (" + fmtWhen(last.at).replace(/ \d\d:\d\d$/, "") + ")" } : null);
   $app.append(h("div", { class: "split" },
     h("div", {},
+      todayTotal ? h("div", { class: "card", style: "margin-bottom:12px;border-color:var(--green)" }, "✓ Already given today: " + amt(todayTotal) + ". Anything you add now is extra.") : null,
+      repeat && !todayTotal ? h("button", { class: "big primary", style: "width:100%;min-height:130px;margin-bottom:14px;font-size:30px", onclick: () => logFeed(repeat.n) },
+        "↻ " + amt(repeat.n), h("small", { style: "color:#fff;opacity:.9" }, repeat.label)) : null,
       h("div", { class: "step" }, "Tap an amount to save straight away"),
       h("div", { class: "grid", style: "grid-template-columns:repeat(2,1fr)" },
-        (last ? [last.amount] : []).concat(db.settings.feedPresets.filter(p => !last || p !== last.amount)).map((p, i) =>
-          h("button", { class: "big" + (last && i === 0 ? " sel" : ""), onclick: () => logFeed(p) }, amt(p), last && i === 0 ? h("small", {}, "same as last time") : null))),
-      h("div", { class: "step", style: "margin-top:18px" }, last ? "Last fed " + fmtWhen(last.at).toLowerCase() + ": " + amt(last.amount) : "")),
+        db.settings.feedPresets.map(p => h("button", { class: "big", style: "min-height:90px", onclick: () => logFeed(p) }, amt(p))))),
     h("div", {}, h("div", { class: "step" }, "…or type another amount"), disp,
       numpad(k => { if (k === "⌫") val = val.slice(0, -1); else if (k === "½") val = String(parseInt(val || "0", 10)) + ".5"; else if (val.includes(".")) return; else if (val.length < 5) val += k; show(); }, "½"))));
   bar(saveBtn); show();
@@ -477,7 +545,12 @@ SCREENS.feedAmount = ({ penId }) => {
 
 /* ---- Bales ---- */
 SCREENS.bale = () => {
-  setTitle("🟫 New bale · which pen?");
+  setTitle("🟫 Bale in the laneway · for which cattle?");
+  const pick = id => { const t = db.settings.baleTypes; if (t.length <= 1) logBale(id, t[0] || "Bale"); else go("baleType", { penId: id }); };
+  $app.append(h("div", { class: "grid", style: "grid-template-columns:repeat(3,1fr);margin-bottom:22px" },
+    ["lane-L", "lane", "lane-R"].map(id => h("button", { class: "big", style: "background:#efe6d3", onclick: () => pick(id) },
+      id === "lane-L" ? "◀ Left side" : id === "lane-R" ? "Right side ▶" : "◀ Both sides ▶"))));
+  $app.append(h("div", { class: "step" }, "…or one pen:"));
   $app.append(penGrid(p => {
     const last = db.bales.filter(b => b.penId === p.id).sort((a, b) => b.at - a.at)[0];
     return h("button", { class: "big", onclick: () => {
@@ -488,7 +561,7 @@ SCREENS.bale = () => {
   }));
 };
 SCREENS.baleType = ({ penId }) => {
-  setTitle("🟫 " + penName(penId) + " · what kind?");
+  setTitle("🟫 " + penName(penId) + " · what kind of bale?");
   $app.append(h("div", { class: "grid" }, db.settings.baleTypes.map(t => h("button", { class: "big", onclick: () => logBale(penId, t) }, t))));
 };
 function logBale(penId, type) {
