@@ -83,7 +83,7 @@
   .door { grid-column: 1 / -1; background: #4a4a44; color: #fff; text-align: center; font-weight: 800;
     letter-spacing: 3px; font-size: 17px; padding: 6px; display: grid; grid-template-columns: 1fr 210px 1fr; }
   .door .gap { background: var(--bg); color: #4a4a44; border-radius: 0 0 6px 6px; }
-  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
   .actions .big { min-height: 96px; font-size: 22px; }
   @media (max-width: 900px) { .shed { grid-template-columns: 1fr 120px 1fr; } .door { grid-template-columns: 1fr 120px 1fr; }
     .cell .feedbtn { width: 96px; } .cell .penbtn b { font-size: 24px; } .lane .ico { font-size: 40px; } .lane { font-size: 18px; }
@@ -203,21 +203,37 @@
   .hero.slim .search { flex: 1; height: 60px; }
   .hero.slim .when b { font-size: 26px; }
   .hbanner { margin-top: 14px !important; }
-  .plan { display: grid; grid-template-columns: 1fr 200px 1fr; grid-template-rows: 1fr auto; gap: 14px; margin: 14px 22px 0; min-height: 380px; }
+  .hbody { display: grid; grid-template-columns: 340px 1fr; gap: 18px; margin: 14px 22px 0; min-height: 380px; }
+  .plan { display: grid; grid-template-columns: 1fr 170px 1fr; grid-template-rows: 1fr auto; gap: 12px; min-height: 0; }
+  .ribbon { background: #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(30,50,80,.12); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .rhead { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; font-size: 20px; color: #1d2a3a; }
+  .rhead button { border: 0; background: none; color: #136a9c; font-weight: 700; font-size: 16px; padding: 6px; }
+  .rdose { margin: 0 12px 8px; border: 0; border-radius: 12px; background: #eef4ff; color: #136a9c; font-weight: 800; font-size: 17px;
+    padding: 14px; display: flex; align-items: center; gap: 10px; justify-content: center; }
+  .rdose span { font-size: 22px; }
+  .rlist { flex: 1; overflow-y: auto; padding: 0 6px 8px; }
+  .ritem { display: flex; gap: 10px; align-items: center; padding: 9px 8px; border-bottom: 1px solid #eef1f5; }
+  .rico { width: 38px; height: 38px; border-radius: 50%; background: #f2f6fb; display: grid; place-items: center; font-size: 19px; flex: none; }
+  .k-sick .rico { background: #fde8e8; } .k-dose .rico { background: #eef0ff; } .k-feed .rico { background: #e9f7f0; } .k-bale .rico { background: #fbf3dc; }
+  .rtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 16px; color: #1d2a3a; }
+  .rtxt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtxt small { color: #6b7785; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rtime { font-size: 13px; color: #8a94a3; font-weight: 700; flex: none; text-align: right; }
+  .rempty { padding: 20px; color: #6b7785; }
   .pside { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
   .pbay { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
   .pcell { flex: 1; display: flex; min-height: 0; background: #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(30,50,80,.12); overflow: hidden; }
   .pside.right .pcell { flex-direction: row-reverse; }
   .pcell { position: relative; }
   .pcell.warn::after { content: ""; position: absolute; inset: 0; border: 3px solid #c92a2a; border-radius: 14px; pointer-events: none; }
-  .pmain { flex: 1; border: 0; background: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-    gap: 6px; padding: 10px 20px; color: #1d2a3a; text-align: left; }
+  .pmain { flex: 1; min-width: 0; border: 0; background: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    gap: 6px; padding: 10px 14px; color: #1d2a3a; text-align: left; }
   .pside.right .pmain { align-items: flex-end; text-align: right; }
   .pname { font-size: 27px; font-weight: 800; }
   .phead, .psick { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; color: #6b7785; }
   .psick { color: #c92a2a; font-weight: 800; }
   .phead .ic svg, .psick .ic svg { width: 24px; height: 24px; display: block; }
-  .pfeed { width: 150px; border: 0; background: #f2f6fb; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  .pfeed { width: 118px; border: 0; background: #f2f6fb; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 4px; color: #136a9c; padding: 6px; border-left: 1px solid #e3e8ee; }
   .pside.right .pfeed { border-left: 0; border-right: 1px solid #e3e8ee; }
   .pfeed .circ, .plane .circ { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center;
@@ -236,9 +252,9 @@
   .plane .chipx { background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 15px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
   .plane .chipx.warn { color: #d9480f; }
   .pfeed:active, .pmain:active, .plane:active { filter: brightness(.95); }
-  .pdoor { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 200px 1fr; gap: 14px; }
+  .pdoor { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 170px 1fr; gap: 12px; }
   .pdoor .dg { background: #c3ccd8; color: #4a5568; border-radius: 0 0 12px 12px; text-align: center; font-weight: 800; letter-spacing: 3px; font-size: 14px; padding: 4px; }
-  @media (max-width: 900px) { .plan, .pdoor { grid-template-columns: 1fr 120px 1fr; } .pfeed { width: 100px; } .pname { font-size: 22px; }
+  @media (max-width: 900px) { .hbody { grid-template-columns: 1fr; grid-template-rows: 240px 1fr; } .plan, .pdoor { grid-template-columns: 1fr 120px 1fr; } .pfeed { width: 100px; } .pname { font-size: 22px; }
     .hero.slim .top { flex-wrap: wrap; } .hero.slim .search { order: 3; flex-basis: 100%; } }
   .wsec { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #6b675e; margin: 22px 0 10px; }
   @media (max-width: 900px) { .tgrid { grid-template-columns: repeat(2, 1fr); } .quick { gap: 14px; padding: 14px; } }
@@ -268,6 +284,7 @@ const DEFAULT = {
     ntfyTopic: "",
     ntfyAll: true,
     eveningSummary: true,
+    doseTypes: ["Wormer", "Fluke dose", "Vaccine", "Antibiotic", "Pour-on (lice)", "Vitamins / minerals", "Other"],
     whatsapp: true
   },
   pens: [1,2,3,4].map(n => ({ id: "p" + n, name: "Pen " + n, side: n <= 2 ? "Left" : "Right" })),
@@ -277,6 +294,7 @@ const DEFAULT = {
   bales: [],        // {id, penId, type, at}
   sick: [],         // {id, animalId|null, tag, penId, signs[], note, by, at, status:'open'|'vet'|'ok', closedAt}
   moves: [],        // {id, animalId, tag, from, to, at}
+  doses: [],        // {id, penId, animalIds[] (empty = whole pen), tags[], product, by, at}
   outbox: []        // pending ntfy alerts {title, body, at}
 };
 let db = load();
@@ -447,7 +465,7 @@ SCREENS.home = () => {
     q = q.trim().toLowerCase(); results.replaceChildren(); results.hidden = !q;
     if (!q) return;
     const acts = [["feed nuts", "Feed nuts", () => go("feed")], ["bale", "New bale", () => go("bale")], ["sick ill off lame cough scour health", "Something off", () => go("sick")],
-      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["watch todo to-do", "Watchboard", () => go("watch")],
+      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["watch todo to-do", "Watchboard", () => go("watch")], ["dose dosing wormer fluke vaccine treat injection", "Log dosing / treatment", () => go("dose")],
       ["split join rename pens", "Pens: split, join, rename", () => tab("editPens")], ["history log", "History", () => tab("history")]];
     const hits = [
       ...db.animals.filter(a => a.tag.includes(q)).slice(0, 6).map(a => h("button", { onclick: () => go("animal", { id: a.id }) }, icon("tag"), "No. " + a.tag, h("small", {}, penName(a.penId)))),
@@ -483,16 +501,63 @@ SCREENS.home = () => {
   const side = name => h("div", { class: "pside " + name.toLowerCase() }, groupsOf(name).map(g => h("div", { class: "pbay" }, g.map(cell))));
   const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
   const baleDays = lb ? (Date.now() - lb.at) / 864e5 : null;
-  $app.append(h("div", { class: "plan", style: "height:calc(100vh - " + (230 + (sk.length ? 84 : 0)) + "px)" },
+  const acts = activity().slice(0, 25);
+  const aside = h("aside", { class: "ribbon" },
+    h("div", { class: "rhead" }, h("b", {}, "Recent activity"), h("button", { onclick: () => tab("history") }, "See all")),
+    h("button", { class: "rdose", onclick: () => go("dose") }, h("span", {}, "💉"), "Log dosing / treatment"),
+    h("div", { class: "rlist" }, acts.length ? acts.map(x => h("div", { class: "ritem k-" + x.k },
+      h("span", { class: "rico" }, x.ico),
+      h("span", { class: "rtxt" }, h("b", {}, x.title), h("small", {}, x.sub)),
+      h("span", { class: "rtime" }, fmtWhen(x.at).replace("Today ", "").replace("Yesterday", "Yest.")))) : h("div", { class: "rempty" }, "Nothing logged yet")));
+  $app.append(h("div", { class: "hbody", style: "height:calc(100vh - " + (230 + (sk.length ? 84 : 0)) + "px)" }, aside, h("div", { class: "plan" },
     side("Left"),
     h("button", { class: "plane", onclick: () => go("bale") },
       h("span", { class: "circ big" }, baleIcon(46)),
       h("b", {}, "Laneway"), h("small", {}, "Tap when a bale goes in"),
       h("span", { class: "chipx" + (baleDays !== null && baleDays > 3 ? " warn" : "") }, lb ? "Last: " + fmtWhen(lb.at).toLowerCase() : "No bale logged yet")),
     side("Right"),
-    h("div", { class: "pdoor" }, h("span", {}), h("span", { class: "dg" }, "▼  DOOR  ▼"), h("span", {}))));
+    h("div", { class: "pdoor" }, h("span", {}), h("span", { class: "dg" }, "▼  DOOR  ▼"), h("span", {})))));
 };
 SCREENS.map = SCREENS.home;
+
+/* ---- Dosing / treatment ---- */
+SCREENS.dose = () => {
+  setTitle("💉 Dosing · which pen?");
+  $app.append(penGrid(p => h("button", { class: "big", onclick: () => go("doseAnimals", { penId: p.id }) }, p.name, h("small", {}, animalsIn(p.id).length + " head"))));
+};
+SCREENS.doseAnimals = ({ penId }) => {
+  const list = animalsIn(penId);
+  setTitle("💉 " + penName(penId) + " · which cattle?");
+  const sel = new Set();
+  const nextBtn = h("button", { class: "big primary", disabled: true, onclick: () => go("doseType", { penId, ids: [...sel] }) }, "Next ▶");
+  $app.append(h("button", { class: "big primary", style: "width:100%;min-height:100px;margin-bottom:18px", onclick: () => go("doseType", { penId, ids: [] }) },
+    "Whole pen", h("small", { style: "color:#fff" }, list.length + " head")));
+  if (list.length) {
+    $app.append(h("div", { class: "step" }, "…or tap the ones you dosed"));
+    $app.append(h("div", { class: "chips" }, list.map(a => { const b = h("button", { class: "chip", onclick: () => {
+      sel.has(a.id) ? sel.delete(a.id) : sel.add(a.id); b.classList.toggle("sel", sel.has(a.id));
+      nextBtn.disabled = !sel.size; nextBtn.textContent = sel.size ? "Next: " + sel.size + " head ▶" : "Next ▶"; } }, a.tag); return b; })));
+    bar(nextBtn);
+  }
+};
+SCREENS.doseType = ({ penId, ids }) => {
+  setTitle("💉 What was given?");
+  $app.append(h("div", { class: "grid" }, db.settings.doseTypes.map(t => h("button", { class: "big", onclick: () => {
+    if (db.settings.family.length) go("doseWho", { penId, ids, product: t }); else saveDose({ penId, ids, product: t, by: "" });
+  } }, t))));
+};
+SCREENS.doseWho = (args) => {
+  setTitle("💉 Who gave it?");
+  $app.append(h("div", { class: "grid" }, db.settings.family.map(n => h("button", { class: "big", onclick: () => saveDose({ ...args, by: n }) }, n)),
+    h("button", { class: "big", onclick: () => saveDose({ ...args, by: "" }) }, h("small", {}, "skip"))));
+};
+function saveDose({ penId, ids, product, by }) {
+  const tags = ids.map(id => (db.animals.find(a => a.id === id) || {}).tag).filter(Boolean);
+  db.doses = db.doses || [];
+  db.doses.push({ id: uid(), penId, animalIds: ids, tags, product, by, at: Date.now() }); save();
+  notify("💉 " + product + " · " + penName(penId), (ids.length ? tags.map(t => "No. " + t).join(", ") : "Whole pen") + (by ? " · " + by : ""), 2, "routine");
+  stack = [["home"]]; render(); toast("💉 " + product + " logged ✓");
+}
 
 function moveSell() { go("pickPen", { title: "Move or sell · from which pen?", then: pid => { stack.pop(); go("moveMany", { penId: pid }); } }); }
 function addCattle() { go("pickPen", { title: "Add cattle · to which pen?", then: pid => { stack.pop(); go("addAnimal", { penId: pid }); } }); }
@@ -538,7 +603,8 @@ SCREENS.pen = ({ penId }) => {
     h("button", { class: "big danger", onclick: () => go("sickAnimal", { penId }) }, "⚠️ Something off"),
     h("button", { class: "big", onclick: () => go("addAnimal", { penId }) }, "＋ Add cattle"),
     h("button", { class: "big", disabled: !list.length, style: list.length ? null : "opacity:.4", onclick: () => go("moveMany", { penId }) }, "↔️ Move / sell"),
-    h("button", { class: "big", onclick: () => go("feedAmount", { penId }) }, "🌾 Feed " + (db.settings.feedName || ""))));
+    h("button", { class: "big", onclick: () => go("feedAmount", { penId }) }, "🌾 Feed " + (db.settings.feedName || "")),
+    h("button", { class: "big", onclick: () => go("doseAnimals", { penId }) }, "💉 Dosing")));
   $app.append(h("div", { class: "step" }, list.length + " head · tap an animal to see it, move it or flag it"));
   $app.append(h("div", { class: "chips" },
     list.map(a => h("button", { class: "chip" + (isSick(a.id) ? " sick" : ""), onclick: () => go("animal", { id: a.id }) }, (isSick(a.id) ? "⚠️ " : "") + a.tag)),
@@ -578,6 +644,7 @@ SCREENS.animal = ({ id }) => {
     h("button", { class: "big", onclick: () => go("pickPen", { title: "Move No. " + a.tag + " to…", exclude: a.penId, then: pid => { moveAnimal(a, pid); stack.splice(-2, 2); render(); toast("No. " + a.tag + " → " + penName(pid)); } }) }, "↔️ Move pen"),
     h("button", { class: "big danger", onclick: () => go("sickSigns", { penId: a.penId, animalId: a.id }) }, "⚠️ Something off"),
     h("button", { class: "big", onclick: () => go("pickReason", { a }) }, "🚚 Gone", h("small", {}, "sold / died / moved off farm")),
+    h("button", { class: "big", onclick: () => go("doseType", { penId: a.penId, ids: [a.id] }) }, "💉 Dose / treat"),
     h("button", { class: "big", onclick: () => go("editTag", { id: a.id }) }, "✏️ Fix tag number")
   ));
   $app.append(h("h2", {}, "History"));
@@ -872,15 +939,22 @@ window.addEventListener("online", () => flushOutbox(true));
 setInterval(() => flushOutbox(true), 60000);
 
 /* ---- History ---- */
+/* Everything that has happened, newest first */
+function activity() {
+  const doseWho = d => d.animalIds.length ? (d.tags.length <= 3 ? d.tags.map(t => "No. " + t).join(", ") : d.tags.length + " head") : "whole pen";
+  return [
+    ...db.feed.map(x => ({ at: x.at, ico: "🌾", k: "feed", title: penName(x.penId) + " fed", sub: feedLabel(x.amount), t: penName(x.penId) + ": " + feedLabel(x.amount), arr: "feed", id: x.id })),
+    ...db.bales.map(x => ({ at: x.at, ico: "🟤", k: "bale", title: x.type + " bale in", sub: penName(x.penId), t: x.type + " bale · " + penName(x.penId), arr: "bales", id: x.id })),
+    ...db.sick.map(x => ({ at: x.at, ico: "⚠️", k: "sick", title: (x.tag ? "No. " + x.tag : "Animal") + (x.status === "ok" ? " (better)" : " flagged"), sub: penName(x.penId) + " · " + x.signs.join(", ").toLowerCase() + (x.by ? " · " + x.by : ""),
+      t: (x.tag ? "No. " + x.tag : "Animal") + " · " + penName(x.penId) + " · " + x.signs.join(", ") + (x.status === "ok" ? " (better)" : "") + (x.by ? " · " + x.by : ""), arr: "sick", id: x.id })),
+    ...(db.doses || []).map(x => ({ at: x.at, ico: "💉", k: "dose", title: x.product + " · " + penName(x.penId), sub: doseWho(x) + (x.by ? " · " + x.by : ""),
+      t: x.product + " · " + penName(x.penId) + " · " + doseWho(x) + (x.by ? " · " + x.by : ""), arr: "doses", id: x.id })),
+    ...db.moves.map(x => ({ at: x.at, ico: "↔️", k: "move", title: "No. " + x.tag + " moved", sub: penName(x.from) + " → " + penName(x.to), t: "No. " + x.tag + ": " + penName(x.from) + " → " + penName(x.to), arr: "moves", id: x.id }))
+  ].sort((a, b) => b.at - a.at);
+}
 SCREENS.history = () => {
   setTitle("📋 History");
-  const u = db.settings.feedUnit;
-  const items = [
-    ...db.feed.map(x => ({ at: x.at, ico: "🌾", t: penName(x.penId) + ": " + feedLabel(x.amount), arr: "feed", id: x.id })),
-    ...db.bales.map(x => ({ at: x.at, ico: "🟤", t: x.type + " bale · " + penName(x.penId), arr: "bales", id: x.id })),
-    ...db.sick.map(x => ({ at: x.at, ico: "⚠️", t: (x.tag ? "No. " + x.tag : "Animal") + " · " + penName(x.penId) + " · " + x.signs.join(", ") + (x.status === "ok" ? " (better)" : "") + (x.by ? " · " + x.by : ""), arr: "sick", id: x.id })),
-    ...db.moves.map(x => ({ at: x.at, ico: "↔️", t: "No. " + x.tag + ": " + penName(x.from) + " → " + penName(x.to), arr: "moves", id: x.id }))
-  ].sort((a, b) => b.at - a.at).slice(0, 200);
+  const items = activity().slice(0, 200);
   $app.append(h("div", { class: "step" }, "Last 200 entries. Tap ✕ to undo a mistake."));
   $app.append(h("ul", { class: "log" }, items.length ? items.map(x => h("li", {},
     h("span", { class: "when" }, fmtWhen(x.at)), h("span", {}, x.ico + " " + x.t),
@@ -900,6 +974,7 @@ SCREENS.settings = () => {
     field("Measured in (buckets, scoops, kg…)", s.feedUnit, v => s.feedUnit = v.trim() || "buckets"),
     field("Quick feed amounts (comma separated)", s.feedPresets.join(", "), v => s.feedPresets = v.split(",").map(Number).filter(n => n > 0)),
     field("Bale types (comma separated)", s.baleTypes.join(", "), v => s.baleTypes = v.split(",").map(x => x.trim()).filter(Boolean)),
+    field("Doses / treatments (comma separated)", s.doseTypes.join(", "), v => s.doseTypes = v.split(",").map(x => x.trim()).filter(Boolean)),
     field("Family names (comma separated, shown when reporting)", s.family.join(", "), v => s.family = v.split(",").map(x => x.trim()).filter(Boolean))
   ));
   $app.append(h("h2", {}, "📲 Family phone alerts"));
@@ -944,6 +1019,7 @@ SCREENS.settings = () => {
       const d = t => new Date(t);
       db.feed.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "feed", penName(x.penId), x.amount + " " + s.feedUnit]));
       db.bales.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "bale", penName(x.penId), x.type]));
+      (db.doses || []).forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "dose", penName(x.penId), x.product + ": " + (x.tags.length ? x.tags.join("; ") : "whole pen") + (x.by ? " (" + x.by + ")" : "")]));
       db.sick.forEach(x => rows.push([d(x.at).toLocaleDateString("en-IE"), d(x.at).toLocaleTimeString("en-IE"), "sick", penName(x.penId), (x.tag || "?") + ": " + x.signs.join("; ") + " [" + x.status + "]"]));
       const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
       const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "shed-log.csv" }); a.click();
