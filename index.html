@@ -189,7 +189,7 @@
     background: #f26b21; color: #fff; font-weight: 900; font-size: 24px; line-height: 30px; text-align: center; }
   .q:active .circ { transform: scale(.95); }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 92px; background: #fff; border-top: 1px solid #dfe5ee;
-    display: grid; grid-template-columns: repeat(4, 1fr); z-index: 6; box-shadow: 0 -2px 8px rgba(0,0,0,.05); }
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 6; box-shadow: 0 -2px 8px rgba(0,0,0,.05); }
   .nav button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 4px; font-size: 17px; font-weight: 700; color: #8a94a3; }
   .nav button svg { width: 34px; height: 34px; }
@@ -267,6 +267,16 @@
   .pdoor .dg { background: #c3ccd8; color: #4a5568; border-radius: 0 0 12px 12px; text-align: center; font-weight: 800; letter-spacing: 3px; font-size: 14px; padding: 4px; }
   @media (max-width: 900px) { .hbody { grid-template-columns: 1fr; grid-template-rows: 240px 1fr; } .plan, .pdoor { grid-template-columns: 1fr 120px 1fr; } .pfeed { width: 100px; } .pname { font-size: 22px; }
     .hero.slim .top { flex-wrap: wrap; } .hero.slim .search { order: 3; flex-basis: 100%; } }
+  .lcard .lgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .lcard .lgrid > div { display: flex; flex-direction: column; gap: 2px; }
+  .lcard small { color: var(--muted); font-size: 15px; text-transform: uppercase; letter-spacing: .5px; }
+  .lcard b { font-size: 22px; } .lcard span { color: var(--muted); font-size: 17px; }
+  .lcard .tot b { font-size: 30px; color: #1e7a4f; }
+  .ctable { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: 19px; }
+  .ctable th { text-align: left; background: #eef2f6; padding: 12px 14px; font-size: 15px; text-transform: uppercase; color: #6b7785; }
+  .ctable td { padding: 14px; border-top: 1px solid #eef1f5; }
+  .ctable tr.gone td { color: #8a94a3; }
+  .ctable tr:active td { background: #f2f6fb; }
   .wsec { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #6b675e; margin: 22px 0 10px; }
   @media (max-width: 900px) { .tgrid { grid-template-columns: repeat(2, 1fr); } .quick { gap: 14px; padding: 14px; } }
 </style>
@@ -295,6 +305,7 @@ const DEFAULT = {
     ntfyTopic: "",
     ntfyAll: true,
     eveningSummary: true,
+    prices: { bale: {}, nuts: 0 },   // € per bale by type, € per feed unit (e.g. bucket)
     doseTypes: ["Wormer", "Fluke dose", "Vaccine", "Antibiotic", "Pour-on (lice)", "Vitamins / minerals", "Other"],
     whatsapp: true
   },
@@ -305,6 +316,7 @@ const DEFAULT = {
   bales: [],        // {id, penId, type, at}
   sick: [],         // {id, animalId|null, tag, penId, signs[], note, by, at, status:'open'|'vet'|'ok', closedAt}
   moves: [],        // {id, animalId, tag, from, to, at}
+  gone: [],         // animals sold / died, kept for lifetime costs: {...animal, goneAt, reason}
   doses: [],        // {id, penId, animalIds[] (empty = whole pen), tags[], product, by, at}
   outbox: []        // pending ntfy alerts {title, body, at}
 };
@@ -347,7 +359,7 @@ function fmtWhen(t) {
 const penName = id => LANE[id] || (db.pens.find(p => p.id === id) || { name: id || "?" }).name;
 const pens = () => db.pens.filter(p => !p.archived);
 const nice = n => { const w = Math.floor(n), f = Math.round((n - w) * 100) / 100; return f === 0.5 ? (w ? w + "½" : "½") : String(n); };
-const amt = n => { const u = db.settings.feedUnit; return nice(n) + " " + (n <= 1 && /s$/.test(u) ? u.slice(0, -1) : u); };
+const amt = n => { const u = db.settings.feedUnit; return nice(n) + " " + (n > 0 && n <= 1 && /s$/.test(u) ? u.slice(0, -1) : u); };
 const feedLabel = n => amt(n) + (db.settings.feedName ? " of " + db.settings.feedName : "");
 /* Bays on one side, back of shed first; split pens (2a, 2b) share a bay */
 function groupsOf(side) {
@@ -359,7 +371,7 @@ function groupsOf(side) {
   }
   return out;
 }
-const LANE = { "lane": "laneway (both sides)", "lane-L": "laneway (left side)", "lane-R": "laneway (right side)" };
+const LANE = { "lane": "whole shed", "lane-L": "laneway (left side)", "lane-R": "laneway (right side)" };
 /* Pens laid out as in the shed: left side and right side */
 function penGrid(makeBtn) {
   const sides = ["Left", "Right"].map(side => pens().filter(p => p.side === side));
@@ -367,6 +379,33 @@ function penGrid(makeBtn) {
   return h("div", { class: "sides" }, ["Left", "Right"].map((side, i) =>
     h("div", { class: "col" }, h("h3", {}, side + " side"), sides[i].map(makeBtn))));
 }
+/* ---- Feed shares & costs ---- */
+const anyAnimal = id => db.animals.find(a => a.id === id) || (db.gone || []).find(a => a.id === id);
+const baleCost = (b) => b.cost != null ? b.cost : (Number((db.settings.prices.bale || {})[b.type]) || 0);
+const feedCost = (f) => f.cost != null ? f.cost : (Number(db.settings.prices.nuts) || 0) * f.amount;
+const priceNow = { bale: t => Number((db.settings.prices.bale || {})[t]) || 0, nuts: n => (Number(db.settings.prices.nuts) || 0) * n };
+/* Older records have no list of who was there: fill it in once from the current herd */
+function backfillShares() {
+  let changed = false;
+  for (const b of db.bales) if (!b.shares) { b.shares = db.animals.filter(a => a.added <= b.at).map(a => a.id); changed = true; }
+  for (const f of db.feed) if (!f.shares) { f.shares = db.animals.filter(a => a.penId === f.penId && a.added <= f.at).map(a => a.id); changed = true; }
+  if (changed) save();
+}
+function lifetime(id) {
+  const out = { bales: {}, nuts: 0, cost: 0, baleCost: 0, nutsCost: 0 };
+  for (const b of db.bales) if (b.shares && b.shares.includes(id)) {
+    const n = b.shares.length, c = baleCost(b) / n;
+    out.bales[b.type] = (out.bales[b.type] || 0) + 1 / n; out.baleCost += c;
+  }
+  for (const f of db.feed) if (f.shares && f.shares.includes(id)) {
+    const n = f.shares.length; out.nuts += f.amount / n; out.nutsCost += feedCost(f) / n;
+  }
+  out.cost = out.baleCost + out.nutsCost;
+  const a = anyAnimal(id); out.days = a ? Math.max(1, Math.round(((a.goneAt || Date.now()) - a.added) / 864e5)) : 0;
+  return out;
+}
+const eur = n => "€" + (Math.round(n * 100) / 100).toFixed(2);
+const r2 = n => Math.round(n * 100) / 100;
 const animalsIn = penId => db.animals.filter(a => a.penId === penId).sort((a, b) => a.tag.localeCompare(b.tag, undefined, { numeric: true }));
 const openSick = () => db.sick.filter(s => s.status !== "ok");
 const isSick = aid => openSick().some(s => s.animalId === aid);
@@ -387,7 +426,7 @@ function go(screen, arg) { stack.push([screen, arg]); render(); }
 function back() { stack.pop(); if (!stack.length) stack = [["home"]]; render(); }
 function home() { stack = [["home"]]; render(); }
 document.getElementById("backBtn").onclick = back;
-const TABS = ["home", "editPens", "history", "settings"];
+const TABS = ["home", "editPens", "costs", "history", "settings"];
 function tab(screen) { stack = screen === "home" ? [["home"]] : [["home"], [screen]]; render(); }
 function render() {
   const [screen, arg] = stack[stack.length - 1] || ["home"];
@@ -414,6 +453,7 @@ const ICON_PATHS = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
   sick: '<path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v5M12 17v.5"/>',
+  euro: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.3a4.5 4.5 0 1 0 0 7.4M6.5 10.5h6M6.5 13.5h6"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   cow: '<path d="M5 9c-1.5 0-2.5-1-2.5-2.5C4 6.5 5 7 6 7.5M19 9c1.5 0 2.5-1 2.5-2.5-1.5 0-2.5.5-3.5 1"/><path d="M6 7.5C7 6 9 5 12 5s5 1 6 2.5L17 15c-.3 2.4-2.3 4.5-5 4.5S7.3 17.4 7 15z"/><path d="M9.5 16.5h5"/><circle cx="9.5" cy="10.5" r=".8"/><circle cx="14.5" cy="10.5" r=".8"/>'
 };
@@ -427,7 +467,7 @@ function navBar(cur) {
     h("span", { class: "dot" }, icon(ic, cur === scr ? "#136a9c" : "#8a94a3"), badge ? h("i", {}, badge) : null), label);
   return h("nav", { class: "nav" },
     item("home", "home", "Home"), item("editPens", "barn", "Pens: split"),
-    item("history", "history", "History"), item("settings", "gear", "Settings"));
+    item("costs", "euro", "Feed costs"), item("history", "history", "History"), item("settings", "gear", "Settings"));
 }
 function setTitle(t, icon) { document.getElementById("title").replaceChildren(...(icon ? [icon, " "] : []), t); }
 /* Round bale picture (side-on, face showing the roll) */
@@ -476,7 +516,7 @@ SCREENS.home = () => {
     q = q.trim().toLowerCase(); results.replaceChildren(); results.hidden = !q;
     if (!q) return;
     const acts = [["feed nuts", "Feed nuts", () => go("feed")], ["bale", "New bale", () => go("bale")], ["sick ill off lame cough scour health", "Something off", () => go("sick")],
-      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["watch todo to-do", "Watchboard", () => go("watch")], ["dose dosing wormer fluke vaccine treat injection", "Log dosing / treatment", () => go("dose")],
+      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["watch todo to-do", "Watchboard", () => go("watch")], ["cost costs spent money euro lifetime eaten", "Feed costs per animal", () => tab("costs")], ["dose dosing wormer fluke vaccine treat injection", "Log dosing / treatment", () => go("dose")],
       ["split join rename pens", "Pens: split, join, rename", () => tab("editPens")], ["history log", "History", () => tab("history")]];
     const hits = [
       ...db.animals.filter(a => a.tag.includes(q)).slice(0, 6).map(a => h("button", { onclick: () => go("animal", { id: a.id }) }, icon("tag"), "No. " + a.tag, h("small", {}, penName(a.penId)))),
@@ -577,8 +617,12 @@ function againBtn(penId, n, cls) {
   return h("button", { class: "again" + (cls ? " " + cls : ""), onclick: e => { e.stopPropagation(); quickFeed(penId, n); } },
     h("span", { class: "ar" }, "↻"), cls === "wide" ? h("span", {}, amt(n) + " again") : h("span", {}, amt(n), h("br"), "again"));
 }
+function newFeed(penId, n) {
+  const pc = priceNow.nuts(n);
+  db.feed.push({ id: uid(), penId, amount: n, at: Date.now(), shares: animalsIn(penId).map(a => a.id), ...(pc ? { cost: pc } : {}) });
+}
 function quickFeed(penId, n) {
-  db.feed.push({ id: uid(), penId, amount: n, at: Date.now() }); save();
+  newFeed(penId, n); save();
   notify("🌾 " + penName(penId) + " fed", feedLabel(n), 2, "routine");
   render(); toast("🌾 " + penName(penId) + ": " + amt(n) + " ✓");
 }
@@ -670,6 +714,7 @@ SCREENS.animal = ({ id }) => {
     h("button", { class: "big", onclick: () => go("doseType", { penId: a.penId, ids: [a.id] }) }, "💉 Dose / treat"),
     h("button", { class: "big", onclick: () => go("editTag", { id: a.id }) }, "✏️ Fix tag number")
   ));
+  $app.append(h("h2", {}, "Lifetime feed & cost"), lifetimeCard(a.id));
   $app.append(h("h2", {}, "History"));
   $app.append(h("ul", { class: "log" }, hist.length ? hist.map(x => h("li", {}, h("span", { class: "when" }, fmtWhen(x.at)), x.t))
     : h("li", { class: "muted" }, "In since " + fmtWhen(a.added))));
@@ -682,6 +727,7 @@ SCREENS.pickReason = ({ a, many }) => {
     h("button", { class: "big", onclick: () => {
       for (const a of list) {
         db.animals = db.animals.filter(x => x.id !== a.id);
+        if (r !== "Added by mistake") { db.gone = db.gone || []; db.gone.push({ ...a, goneAt: Date.now(), reason: r }); }
         if (r !== "Added by mistake") db.moves.push({ id: uid(), animalId: a.id, tag: a.tag, from: a.penId, to: r, at: Date.now() });
         openSick().filter(s => s.animalId === a.id).forEach(s => { s.status = "ok"; s.closedAt = Date.now(); });
       }
@@ -812,7 +858,7 @@ SCREENS.feedAmount = ({ penId }) => {
   const show = () => { disp.replaceChildren(val ? nice(Number(val)) : "0", " ", h("span", { class: "unit" }, u)); saveBtn.disabled = !(Number(val) > 0); };
   function logFeed(n) {
     if (!(n > 0)) return;
-    db.feed.push({ id: uid(), penId, amount: n, at: Date.now() }); save();
+    newFeed(penId, n); save();
     notify("🌾 " + penName(penId) + " fed", feedLabel(n), 2, "routine");
     back(); toast("🌾 " + penName(penId) + ": " + amt(n) + " ✓");
   }
@@ -837,34 +883,64 @@ SCREENS.feedAmount = ({ penId }) => {
 
 /* ---- Bales ---- */
 SCREENS.bale = () => {
-  setTitle("Bale in the laneway · for which cattle?", baleIcon(34));
-  const pick = id => { const t = db.settings.baleTypes; if (t.length <= 1) logBale(id, t[0] || "Bale"); else go("baleType", { penId: id }); };
-  $app.append(h("div", { class: "grid", style: "grid-template-columns:repeat(3,1fr);margin-bottom:22px" },
-    ["lane-L", "lane", "lane-R"].map(id => h("button", { class: "big", style: "background:#efe6d3", onclick: () => pick(id) },
-      id === "lane-L" ? "◀ Left side" : id === "lane-R" ? "Right side ▶" : "◀ Both sides ▶"))));
-  $app.append(h("div", { class: "step" }, "…or one pen:"));
-  $app.append(penGrid(p => {
-    const last = db.bales.filter(b => b.penId === p.id).sort((a, b) => b.at - a.at)[0];
-    return h("button", { class: "big", onclick: () => {
-      const types = db.settings.baleTypes;
-      if (types.length <= 1) return logBale(p.id, types[0] || "Bale");
-      go("baleType", { penId: p.id });
-    } }, p.name, h("small", {}, last ? "last: " + fmtWhen(last.at).toLowerCase() : "none logged"));
-  }));
-};
-SCREENS.baleType = ({ penId }) => {
-  setTitle(penName(penId) + " · what kind of bale?", baleIcon(34));
-  $app.append(h("div", { class: "grid" }, db.settings.baleTypes.map(t => h("button", { class: "big", onclick: () => logBale(penId, t) }, t))));
+  const types = db.settings.baleTypes;
+  if (types.length <= 1) { stack.pop(); return logBale("lane", types[0] || "Bale"); }
+  setTitle("New bale for the whole shed · what kind?", baleIcon(34));
+  const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
+  if (lb) $app.append(h("div", { class: "step" }, "Last bale: " + lb.type.toLowerCase() + ", " + fmtWhen(lb.at).toLowerCase()));
+  $app.append(h("div", { class: "grid" }, types.map(t => h("button", { class: "big", style: "min-height:140px", onclick: () => logBale("lane", t) },
+    baleIcon(40), t, priceNow.bale(t) ? h("small", {}, eur(priceNow.bale(t)) + " a bale") : null))));
 };
 function logBale(penId, type) {
-  const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
-  confirmBox("Put a " + type.toLowerCase() + " bale in the " + penName(penId).replace(/^laneway/, "laneway") + "?" +
-    (lb ? "  (Last bale: " + fmtWhen(lb.at).toLowerCase() + ")" : ""), "✓ Yes, bale is in", () => {
-    db.bales.push({ id: uid(), penId, type, at: Date.now() }); save();
-    notify("🟤 New bale in " + penName(penId), type, 2, "routine");
-    stack = [["home"]]; toast("🟤 " + type + " bale in " + penName(penId) + " ✓");
+  const n = db.animals.length;
+  confirmBox("Put a " + type.toLowerCase() + " bale in for the whole shed?  It will be shared between " + n + " head.", "✓ Yes, bale is in", () => {
+    const pc = priceNow.bale(type);
+    db.bales.push({ id: uid(), penId: "lane", type, at: Date.now(), shares: db.animals.map(a => a.id), ...(pc ? { cost: pc } : {}) }); save();
+    notify("🟤 New " + type.toLowerCase() + " bale in", "Whole shed · " + n + " head", 2, "routine");
+    stack = [["home"]]; toast("🟤 " + type + " bale in ✓");
   });
 }
+
+function lifetimeCard(id) {
+  const L = lifetime(id), a = anyAnimal(id);
+  const baleTxt = Object.entries(L.bales).map(([t, n]) => r2(n) + " " + t.toLowerCase() + " bale" + (r2(n) === 1 ? "" : "s")).join(" · ") || "no bales yet";
+  const noPrices = !Number(db.settings.prices.nuts) && !Object.values(db.settings.prices.bale || {}).some(Number);
+  return h("div", { class: "card lcard" },
+    h("div", { class: "lgrid" },
+      h("div", {}, h("small", {}, "On farm"), h("b", {}, L.days + " days"), h("span", {}, "since " + new Date(a.added).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }))),
+      h("div", {}, h("small", {}, "Bales eaten"), h("b", {}, baleTxt), h("span", {}, eur(L.baleCost))),
+      h("div", {}, h("small", {}, "Nuts eaten"), h("b", {}, amt(r2(L.nuts))), h("span", {}, eur(L.nutsCost))),
+      h("div", { class: "tot" }, h("small", {}, "Feed cost so far"), h("b", {}, eur(L.cost)), h("span", {}, eur(L.cost / L.days) + " a day"))),
+    noPrices ? h("div", { class: "step", style: "margin:10px 0 0" }, "Add bale and nut prices in ⚙️ Settings to see costs in €.") : null);
+}
+
+/* ---- Costs for all cattle ---- */
+SCREENS.costs = () => {
+  setTitle("€ Feed costs per animal");
+  const rows = [...db.animals.map(a => ({ a, where: penName(a.penId) })), ...(db.gone || []).map(a => ({ a, where: a.reason + " " + new Date(a.goneAt).toLocaleDateString("en-IE", { day: "numeric", month: "short" }) }))]
+    .map(r => ({ ...r, L: lifetime(r.a.id) })).sort((x, y) => y.L.cost - x.L.cost || x.a.tag.localeCompare(y.a.tag, undefined, { numeric: true }));
+  const tot = rows.reduce((t, r) => t + r.L.cost, 0);
+  $app.append(h("div", { class: "row", style: "margin-bottom:14px" },
+    h("div", { class: "card", style: "flex:1" }, h("small", { class: "muted" }, "Total feed cost logged"), h("div", { style: "font-size:34px;font-weight:800" }, eur(tot))),
+    h("div", { class: "card", style: "flex:1" }, h("small", { class: "muted" }, "Cattle"), h("div", { style: "font-size:34px;font-weight:800" }, db.animals.length + " here · " + (db.gone || []).length + " gone")),
+    h("button", { class: "big", style: "min-height:80px;min-width:220px", onclick: () => {
+      const csv = [["tag", "where", "days_on_farm", "bales", "nuts_" + db.settings.feedUnit, "bale_cost_eur", "nuts_cost_eur", "total_eur"]]
+        .concat(rows.map(r => [r.a.tag, r.where, r.L.days, Object.entries(r.L.bales).map(([t, n]) => r2(n) + " " + t).join("; "), r2(r.L.nuts), r2(r.L.baleCost), r2(r.L.nutsCost), r2(r.L.cost)]))
+        .map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+      h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "cattle-feed-costs.csv" }).click();
+    } }, "📊 Export for spreadsheet")));
+  $app.append(h("table", { class: "ctable" },
+    h("tr", {}, ["Tag", "Where", "Days", "Bales", "Nuts", "Cost"].map(t => h("th", {}, t))),
+    rows.map(r => h("tr", { class: r.a.goneAt ? "gone" : "", onclick: () => go(r.a.goneAt ? "goneAnimal" : "animal", { id: r.a.id }) },
+      h("td", {}, h("b", {}, r.a.tag)), h("td", {}, r.where), h("td", {}, r.L.days),
+      h("td", {}, r2(Object.values(r.L.bales).reduce((t, n) => t + n, 0))), h("td", {}, amt(r2(r.L.nuts))), h("td", {}, h("b", {}, eur(r.L.cost)))))));
+  if (!rows.length) $app.append(h("div", { class: "card" }, "No cattle yet."));
+};
+SCREENS.goneAnimal = ({ id }) => {
+  const a = (db.gone || []).find(x => x.id === id); if (!a) return back();
+  setTitle("No. " + a.tag + " · " + a.reason.toLowerCase());
+  $app.append(lifetimeCard(id));
+};
 
 /* ---- Sickness ---- */
 SCREENS.sick = () => {
@@ -999,6 +1075,8 @@ SCREENS.settings = () => {
     field("Measured in (buckets, scoops, kg…)", s.feedUnit, v => s.feedUnit = v.trim() || "buckets"),
     field("Quick feed amounts (comma separated)", s.feedPresets.join(", "), v => s.feedPresets = v.split(",").map(Number).filter(n => n > 0)),
     field("Bale types (comma separated)", s.baleTypes.join(", "), v => s.baleTypes = v.split(",").map(x => x.trim()).filter(Boolean)),
+    ...s.baleTypes.flatMap(t => field("Price of a " + t.toLowerCase() + " bale (€)", (s.prices.bale || {})[t] || "", v => { s.prices.bale = s.prices.bale || {}; s.prices.bale[t] = Number(v) || 0; }, "number")),
+    field("Price of " + (s.feedName || "feed") + " per " + (s.feedUnit || "unit").replace(/s$/, "") + " (€)", s.prices.nuts || "", v => s.prices.nuts = Number(v) || 0, "number"),
     field("Doses / treatments (comma separated)", s.doseTypes.join(", "), v => s.doseTypes = v.split(",").map(x => x.trim()).filter(Boolean)),
     field("Family names (comma separated, shown when reporting)", s.family.join(", "), v => s.family = v.split(",").map(x => x.trim()).filter(Boolean))
   ));
@@ -1069,6 +1147,7 @@ SCREENS.confirm = ({ q, yes, fn }) => {
 };
 
 /* ============ Start ============ */
+backfillShares();
 stack = [["home"]]; render();
 flushOutbox(true);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
