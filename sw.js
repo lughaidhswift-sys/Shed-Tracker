@@ -1,5 +1,5 @@
 // Offline cache: the app keeps working in the shed with no signal.
-const CACHE = "shed-v6";
+const CACHE = "shed-v7";
 const FILES = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

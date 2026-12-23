@@ -189,7 +189,7 @@
     background: #f26b21; color: #fff; font-weight: 900; font-size: 24px; line-height: 30px; text-align: center; }
   .q:active .circ { transform: scale(.95); }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 92px; background: #fff; border-top: 1px solid #dfe5ee;
-    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 6; box-shadow: 0 -2px 8px rgba(0,0,0,.05); }
+    display: grid; grid-template-columns: repeat(4, 1fr); z-index: 6; box-shadow: 0 -2px 8px rgba(0,0,0,.05); }
   .nav button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 4px; font-size: 17px; font-weight: 700; color: #8a94a3; }
   .nav button svg { width: 34px; height: 34px; }
@@ -197,6 +197,49 @@
   .nav button .dot { position: relative; }
   .nav button .dot i { position: absolute; top: -4px; right: -12px; background: #f26b21; color: #fff; font-style: normal; font-size: 13px;
     border-radius: 10px; padding: 1px 6px; }
+  .hero.slim { padding: 14px 22px; }
+  .hero.slim .top { margin: 0; gap: 22px; }
+  .hero.slim .herd { flex: none; font-size: 30px; }
+  .hero.slim .search { flex: 1; height: 60px; }
+  .hero.slim .when b { font-size: 26px; }
+  .hbanner { margin-top: 14px !important; }
+  .plan { display: grid; grid-template-columns: 1fr 200px 1fr; grid-template-rows: 1fr auto; gap: 14px; margin: 14px 22px 0; min-height: 380px; }
+  .pside { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .pbay { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .pcell { flex: 1; display: flex; min-height: 0; background: #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(30,50,80,.12); overflow: hidden; }
+  .pside.right .pcell { flex-direction: row-reverse; }
+  .pcell { position: relative; }
+  .pcell.warn::after { content: ""; position: absolute; inset: 0; border: 3px solid #c92a2a; border-radius: 14px; pointer-events: none; }
+  .pmain { flex: 1; border: 0; background: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    gap: 6px; padding: 10px 20px; color: #1d2a3a; text-align: left; }
+  .pside.right .pmain { align-items: flex-end; text-align: right; }
+  .pname { font-size: 27px; font-weight: 800; }
+  .phead, .psick { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; color: #6b7785; }
+  .psick { color: #c92a2a; font-weight: 800; }
+  .phead .ic svg, .psick .ic svg { width: 24px; height: 24px; display: block; }
+  .pfeed { width: 150px; border: 0; background: #f2f6fb; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; color: #136a9c; padding: 6px; border-left: 1px solid #e3e8ee; }
+  .pside.right .pfeed { border-left: 0; border-right: 1px solid #e3e8ee; }
+  .pfeed .circ, .plane .circ { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 2px 6px rgba(30,50,80,.14); }
+  .pfeed .circ .ic svg { width: 30px; height: 30px; display: block; }
+  .pfeed .circ::after, .plane .circ::after { content: "+"; position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%;
+    background: #f26b21; color: #fff; font-weight: 900; font-size: 20px; line-height: 25px; text-align: center; }
+  .pfeed .fl { font-size: 17px; font-weight: 800; color: #d9480f; }
+  .pfeed small { font-size: 14px; font-weight: 600; color: #6b7785; }
+  .pfeed.done { background: #e9f7f0; } .pfeed.done .fl { color: #1e9e6a; } .pfeed.done .circ::after { content: "✓"; background: #1e9e6a; font-size: 16px; }
+  .plane { border: 2px dashed #c3ccd8; background: #dfe6f0; border-radius: 16px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; color: #1d2a3a; text-align: center; padding: 10px; }
+  .plane .circ.big { width: 96px; height: 96px; min-height: 96px; max-height: 96px; flex: none; }
+  .pfeed .circ { flex: none; }
+  .plane b { font-size: 22px; } .plane small { font-size: 15px; color: #6b7785; font-weight: 600; }
+  .plane .chipx { background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 15px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .plane .chipx.warn { color: #d9480f; }
+  .pfeed:active, .pmain:active, .plane:active { filter: brightness(.95); }
+  .pdoor { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 200px 1fr; gap: 14px; }
+  .pdoor .dg { background: #c3ccd8; color: #4a5568; border-radius: 0 0 12px 12px; text-align: center; font-weight: 800; letter-spacing: 3px; font-size: 14px; padding: 4px; }
+  @media (max-width: 900px) { .plan, .pdoor { grid-template-columns: 1fr 120px 1fr; } .pfeed { width: 100px; } .pname { font-size: 22px; }
+    .hero.slim .top { flex-wrap: wrap; } .hero.slim .search { order: 3; flex-basis: 100%; } }
   .wsec { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #6b675e; margin: 22px 0 10px; }
   @media (max-width: 900px) { .tgrid { grid-template-columns: repeat(2, 1fr); } .quick { gap: 14px; padding: 14px; } }
 </style>
@@ -315,7 +358,7 @@ function go(screen, arg) { stack.push([screen, arg]); render(); }
 function back() { stack.pop(); if (!stack.length) stack = [["home"]]; render(); }
 function home() { stack = [["home"]]; render(); }
 document.getElementById("backBtn").onclick = back;
-const TABS = ["home", "map", "watch", "history", "settings"];
+const TABS = ["home", "editPens", "history", "settings"];
 function tab(screen) { stack = screen === "home" ? [["home"]] : [["home"], [screen]]; render(); }
 function render() {
   const [screen, arg] = stack[stack.length - 1] || ["home"];
@@ -354,7 +397,7 @@ function navBar(cur) {
   const item = (scr, ic, label, badge) => h("button", { class: cur === scr ? "sel" : "", onclick: () => tab(scr) },
     h("span", { class: "dot" }, icon(ic, cur === scr ? "#136a9c" : "#8a94a3"), badge ? h("i", {}, badge) : null), label);
   return h("nav", { class: "nav" },
-    item("home", "home", "Home"), item("map", "barn", "Shed map"), item("watch", "watch", "Watchboard", todoCount() || null),
+    item("home", "home", "Home"), item("editPens", "barn", "Pens: split"),
     item("history", "history", "History"), item("settings", "gear", "Settings"));
 }
 function setTitle(t, icon) { document.getElementById("title").replaceChildren(...(icon ? [icon, " "] : []), t); }
@@ -396,90 +439,61 @@ const todoCount = () => openSick().length + pens().filter(p => !fedTodayIn(p.id)
 const fedTodayIn = penId => db.feed.filter(f => f.penId === penId && isToday(f.at)).reduce((t, f) => t + f.amount, 0);
 const yesterdayIn = penId => { const y = new Date(); y.setDate(y.getDate() - 1); return db.feed.filter(f => f.penId === penId && dayKey(f.at) === dayKey(y)).reduce((t, f) => t + f.amount, 0); };
 
-SCREENS.map = () => {
-  setTitle("Shed map", icon("barn", "#fff"));
-  const sick = openSick();
-  $app.append(...sickCards());
-  const fedToday = penId => db.feed.filter(f => f.penId === penId && isToday(f.at)).reduce((t, f) => t + f.amount, 0);
-  const cell = p => {
-    const n = animalsIn(p.id), sk = n.filter(a => isSick(a.id)).length + openSick().filter(x => !x.animalId && x.penId === p.id).length;
-    const f = fedToday(p.id);
-    return h("div", { class: "cell" + (sk ? " warn" : "") },
-      h("button", { class: "penbtn", onclick: () => go("pen", { penId: p.id }) },
-        h("b", {}, p.name), h("span", {}, n.length + " head"), sk ? h("span", { class: "sk" }, "⚠️ " + sk + " off") : null),
-      h("button", { class: "feedbtn" + (f ? " done" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
-        h("span", { class: "plus" }, "＋"), (db.settings.feedName || "Feed"),
-        h("small", {}, f ? "✓ " + amt(f) : "not fed today")));
-  };
-  const side = name => h("div", { class: "side " + name.toLowerCase() }, groupsOf(name).map(g => h("div", { class: "bay" }, g.map(cell))));
-  const lastBale = db.bales.slice().sort((x, y) => y.at - x.at)[0];
-  $app.append(h("div", { class: "shed", style: "height:calc(100vh - " + (318 + sick.length * 128) + "px)" },
-    side("Left"),
-    h("button", { class: "lane", onclick: () => go("bale") },
-      baleIcon(84), "Laneway", h("small", {}, "tap when a bale goes in"),
-      h("small", {}, lastBale ? "Last: " + fmtWhen(lastBale.at).toLowerCase() : "no bale logged yet")),
-    side("Right"),
-    h("div", { class: "door" }, h("span", {}), h("span", { class: "gap" }, "▼ DOOR ▼"), h("span", {}))));
-  $app.append(h("div", { class: "foot" },
-    h("button", { onclick: () => go("editPens") }, "✏️ Pens: split, join, rename")));
-};
-
-/* ---- Home: tiles ---- */
+/* ---- Home: shed plan in the tile style ---- */
 SCREENS.home = () => {
-  const total = db.animals.length, nSick = openSick().length;
-  const fedN = pens().filter(p => fedTodayIn(p.id) > 0).length;
-  const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
-  const baleDays = lb ? (Date.now() - lb.at) / 864e5 : null;
-  const unfedRepeat = pens().filter(p => !fedTodayIn(p.id) && yesterdayIn(p.id) > 0);
-  const now = new Date();
+  const total = db.animals.length, sk = openSick().sort((a, b) => b.at - a.at), now = new Date();
   const results = h("div", { class: "results", hidden: true });
   const doSearch = q => {
     q = q.trim().toLowerCase(); results.replaceChildren(); results.hidden = !q;
     if (!q) return;
     const acts = [["feed nuts", "Feed nuts", () => go("feed")], ["bale", "New bale", () => go("bale")], ["sick ill off lame cough scour health", "Something off", () => go("sick")],
-      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["map shed", "Shed map", () => tab("map")], ["history log", "History", () => tab("history")]];
+      ["move sell sold", "Move or sell cattle", moveSell], ["add new cattle calf", "Add cattle", addCattle], ["watch todo to-do", "Watchboard", () => go("watch")],
+      ["split join rename pens", "Pens: split, join, rename", () => tab("editPens")], ["history log", "History", () => tab("history")]];
     const hits = [
       ...db.animals.filter(a => a.tag.includes(q)).slice(0, 6).map(a => h("button", { onclick: () => go("animal", { id: a.id }) }, icon("tag"), "No. " + a.tag, h("small", {}, penName(a.penId)))),
       ...pens().filter(p => p.name.toLowerCase().includes(q)).map(p => h("button", { onclick: () => go("pen", { penId: p.id }) }, icon("barn"), p.name, h("small", {}, animalsIn(p.id).length + " head"))),
       ...acts.filter(([k, l]) => (k + " " + l.toLowerCase()).includes(q)).map(([, l, fn]) => h("button", { onclick: fn }, icon("home"), l))];
     results.append(...(hits.length ? hits : [h("button", { disabled: true }, "Nothing found for \"" + q + "\"")]));
   };
-  $app.append(h("div", { class: "hero" },
+  $app.append(h("div", { class: "hero slim" },
     h("div", { class: "top" },
       h("div", { class: "herd" }, icon("cow", "#fff"), total + " in herd"),
+      h("label", { class: "search" }, icon("search", "#8a94a3"),
+        h("input", { type: "search", placeholder: "Search a tag, pen or job…", oninput: e => doSearch(e.target.value) })),
       h("div", { class: "when" }, h("b", {}, now.toLocaleTimeString("en-IE", { hour: "2-digit", minute: "2-digit" })),
-        now.toLocaleDateString("en-IE", { weekday: "long", day: "numeric", month: "short" }))),
-    h("label", { class: "search" }, icon("search", "#8a94a3"),
-      h("input", { type: "search", placeholder: "Search a tag number, pen or job…", oninput: e => doSearch(e.target.value) })),
+        now.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" }))),
     results));
-  const sk = openSick().sort((a, b) => b.at - a.at);
-  if (sk.length) $app.append(h("button", { class: "hbanner", onclick: () => tab("watch") }, icon("sick", "#fff"),
+  if (sk.length) $app.append(h("button", { class: "hbanner", onclick: () => go("watch") }, icon("sick", "#fff"),
     h("span", {}, h("b", {}, sk[0].tag ? "No. " + sk[0].tag : "Animal in " + penName(sk[0].penId)), " · " + penName(sk[0].penId) + " · " + sk[0].signs.join(", ").toLowerCase() +
       (sk.length > 1 ? "  (+" + (sk.length - 1) + " more)" : "")), h("span", { class: "go" }, "See ▶")));
-  const tile = (label, sub, ic, fn, opts = {}) => h("button", { class: "t2", onclick: fn },
-    opts.badge ? h("span", { class: "badge" }, opts.badge) : null,
-    h("span", { class: "lab" }, label, sub ? h("small", { class: opts.warn ? "warn" : "" }, sub) : null), icon(ic, opts.color));
-  $app.append(h("div", { class: "tgrid" },
-    tile("Feed " + (db.settings.feedName || ""), fedN + " of " + pens().length + " pens fed today", "bucket", () => go("feed"), { warn: fedN < pens().length }),
-    tile("New bale", lb ? "Last: " + fmtWhen(lb.at).toLowerCase() : "None logged yet", "bale", () => go("bale"), { warn: baleDays !== null && baleDays > 3 }),
-    tile("Health & sickness", nSick ? nSick + " being watched" : "All OK", "health", () => go("sick"), { color: "#c92a2a", warn: nSick > 0 }),
-    tile("Watchboard", "Today's to-do", "watch", () => tab("watch"), { badge: todoCount() || null }),
-    tile("Shed map", pens().length + " pens", "barn", () => tab("map")),
-    tile("Cattle & pens", total + " head", "tag", () => go("pens")),
-    tile("Move & sell", "Between pens or off farm", "move", moveSell),
-    tile("History", "Feed, bales, sickness", "history", () => tab("history"))));
-  const q = (label, ic, fn, color) => h("button", { class: "q", onclick: fn }, h("span", { class: "circ" }, icon(ic, color)), label);
-  $app.append(h("div", { class: "quick" },
-    unfedRepeat.length ? q("Feed " + unfedRepeat.length + " pens same as yesterday", "bucket", () => confirmBox(
-      "Feed same as yesterday?  " + unfedRepeat.map(p => p.name + ": " + amt(yesterdayIn(p.id))).join(" · "), "✓ Yes, all fed", () => {
-        unfedRepeat.forEach(p => { const n = yesterdayIn(p.id); db.feed.push({ id: uid(), penId: p.id, amount: n, at: Date.now() });
-          notify("🌾 " + p.name + " fed", feedLabel(n), 2, "routine"); });
-        save(); toast("🌾 " + unfedRepeat.length + " pens fed ✓"); })) : null,
-    q("Add cattle", "tag", addCattle),
-    q("Flag sick", "sick", () => go("sick"), "#c92a2a"),
-    q("Bale in", "bale", () => go("bale")),
-    db.outbox.length ? q(db.outbox.length + " alerts waiting", "history", flushOutbox, "#f26b21") : null));
+
+  const cell = p => {
+    const n = animalsIn(p.id), nsk = n.filter(a => isSick(a.id)).length + openSick().filter(x => !x.animalId && x.penId === p.id).length;
+    const f = fedTodayIn(p.id), y = yesterdayIn(p.id);
+    return h("div", { class: "pcell" + (nsk ? " warn" : "") },
+      h("button", { class: "pmain", onclick: () => go("pen", { penId: p.id }) },
+        h("span", { class: "pname" }, p.name),
+        h("span", { class: "phead" }, icon("cow", "#136a9c"), n.length + " head"),
+        nsk ? h("span", { class: "psick" }, icon("sick", "#c92a2a"), nsk + " off") : null),
+      h("button", { class: "pfeed" + (f ? " done" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
+        h("span", { class: "circ" }, icon("bucket", f ? "#1e9e6a" : "#136a9c")),
+        h("span", { class: "fl" }, f ? "✓ " + amt(f) : "Not fed"),
+        h("small", {}, f ? "today" : y ? "yest. " + amt(y) : "tap to feed")));
+  };
+  const side = name => h("div", { class: "pside " + name.toLowerCase() }, groupsOf(name).map(g => h("div", { class: "pbay" }, g.map(cell))));
+  const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
+  const baleDays = lb ? (Date.now() - lb.at) / 864e5 : null;
+  $app.append(h("div", { class: "plan", style: "height:calc(100vh - " + (230 + (sk.length ? 84 : 0)) + "px)" },
+    side("Left"),
+    h("button", { class: "plane", onclick: () => go("bale") },
+      h("span", { class: "circ big" }, baleIcon(46)),
+      h("b", {}, "Laneway"), h("small", {}, "Tap when a bale goes in"),
+      h("span", { class: "chipx" + (baleDays !== null && baleDays > 3 ? " warn" : "") }, lb ? "Last: " + fmtWhen(lb.at).toLowerCase() : "No bale logged yet")),
+    side("Right"),
+    h("div", { class: "pdoor" }, h("span", {}), h("span", { class: "dg" }, "▼  DOOR  ▼"), h("span", {}))));
 };
+SCREENS.map = SCREENS.home;
+
 function moveSell() { go("pickPen", { title: "Move or sell · from which pen?", then: pid => { stack.pop(); go("moveMany", { penId: pid }); } }); }
 function addCattle() { go("pickPen", { title: "Add cattle · to which pen?", then: pid => { stack.pop(); go("addAnimal", { penId: pid }); } }); }
 
