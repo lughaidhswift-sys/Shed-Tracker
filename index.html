@@ -233,7 +233,18 @@
   .phead, .psick { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; color: #6b7785; }
   .psick { color: #c92a2a; font-weight: 800; }
   .phead .ic svg, .psick .ic svg { width: 24px; height: 24px; display: block; }
-  .pfeed { width: 118px; border: 0; background: #f2f6fb; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  .pplus { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; color: inherit; }
+  .again { border: 0; border-radius: 12px; background: #1e9e6a; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.15;
+    display: flex; align-items: center; gap: 6px; padding: 7px 10px; box-shadow: 0 2px 0 #157a51; text-align: left; }
+  .again .ar { font-size: 24px; line-height: 1; }
+  .again:active { transform: translateY(2px); box-shadow: none; }
+  .pfeed.has-again { gap: 6px; }
+  .pfeed.has-again .circ { width: 44px; height: 44px; }
+  .pfeed.has-again .circ .ic svg { width: 24px; height: 24px; }
+  .pfeed.has-again .fl { display: none; }
+  .pfeed.has-again .circ::after { width: 22px; height: 22px; font-size: 17px; line-height: 21px; }
+  .again.wide { width: 100%; justify-content: center; font-size: 18px; padding: 12px; margin-top: 8px; }
+  .pfeed { width: 132px; border: 0; background: #f2f6fb; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 4px; color: #136a9c; padding: 6px; border-left: 1px solid #e3e8ee; }
   .pside.right .pfeed { border-left: 0; border-right: 1px solid #e3e8ee; }
   .pfeed .circ, .plane .circ { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center;
@@ -493,10 +504,12 @@ SCREENS.home = () => {
         h("span", { class: "pname" }, p.name),
         h("span", { class: "phead" }, icon("cow", "#136a9c"), n.length + " head"),
         nsk ? h("span", { class: "psick" }, icon("sick", "#c92a2a"), nsk + " off") : null),
-      h("button", { class: "pfeed" + (f ? " done" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
-        h("span", { class: "circ" }, icon("bucket", f ? "#1e9e6a" : "#136a9c")),
-        h("span", { class: "fl" }, f ? "✓ " + amt(f) : "Not fed"),
-        h("small", {}, f ? "today" : y ? "yest. " + amt(y) : "tap to feed")));
+      h("div", { class: "pfeed" + (f ? " done" : "") + (!f && y ? " has-again" : "") },
+        h("button", { class: "pplus", onclick: () => go("feedAmount", { penId: p.id }) },
+          h("span", { class: "circ" }, icon("bucket", f ? "#1e9e6a" : "#136a9c")),
+          h("span", { class: "fl" }, f ? "✓ " + amt(f) : "Not fed"),
+          f || !y ? h("small", {}, f ? "today" : "tap to feed") : null),
+        !f && y ? againBtn(p.id, y) : null));
   };
   const side = name => h("div", { class: "pside " + name.toLowerCase() }, groupsOf(name).map(g => h("div", { class: "pbay" }, g.map(cell))));
   const lb = db.bales.slice().sort((x, y) => y.at - x.at)[0];
@@ -559,6 +572,16 @@ function saveDose({ penId, ids, product, by }) {
   stack = [["home"]]; render(); toast("💉 " + product + " logged ✓");
 }
 
+/* "↻ 1 bucket again": one tap logs the same as yesterday */
+function againBtn(penId, n, cls) {
+  return h("button", { class: "again" + (cls ? " " + cls : ""), onclick: e => { e.stopPropagation(); quickFeed(penId, n); } },
+    h("span", { class: "ar" }, "↻"), cls === "wide" ? h("span", {}, amt(n) + " again") : h("span", {}, amt(n), h("br"), "again"));
+}
+function quickFeed(penId, n) {
+  db.feed.push({ id: uid(), penId, amount: n, at: Date.now() }); save();
+  notify("🌾 " + penName(penId) + " fed", feedLabel(n), 2, "routine");
+  render(); toast("🌾 " + penName(penId) + ": " + amt(n) + " ✓");
+}
 function moveSell() { go("pickPen", { title: "Move or sell · from which pen?", then: pid => { stack.pop(); go("moveMany", { penId: pid }); } }); }
 function addCattle() { go("pickPen", { title: "Add cattle · to which pen?", then: pid => { stack.pop(); go("addAnimal", { penId: pid }); } }); }
 
@@ -773,8 +796,10 @@ SCREENS.feed = () => {
   setTitle("🌾 Feed " + (db.settings.feedName || "") + " · pick a pen");
   $app.append(penGrid(p => {
     const f = db.feed.filter(x => x.penId === p.id && isToday(x.at)).reduce((t, x) => t + x.amount, 0);
-    return h("button", { class: "big" + (f ? " sel" : ""), onclick: () => go("feedAmount", { penId: p.id }) },
-      p.name, h("small", {}, f ? "✓ " + amt(f) + " today" : "not fed yet"));
+    const y = yesterdayIn(p.id);
+    const b = h("button", { class: "big" + (f ? " sel" : ""), style: "width:100%", onclick: () => go("feedAmount", { penId: p.id }) },
+      p.name, h("small", {}, f ? "✓ " + amt(f) + " today" : "not fed yet · tap to type amount"));
+    return !f && y ? h("div", {}, b, againBtn(p.id, y, "wide")) : b;
   }));
 };
 
