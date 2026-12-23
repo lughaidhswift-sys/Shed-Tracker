@@ -77,6 +77,8 @@
     margin: 6px 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 8px; color: #3d3527; font-weight: 800; font-size: 22px; text-align: center; padding: 8px; }
   .lane .ico { font-size: 56px; }
+  .bale-ico { display: inline-flex; vertical-align: middle; line-height: 0; }
+  .bale-ico svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
   .lane small { font-size: 16px; font-weight: 600; }
   .door { grid-column: 1 / -1; background: #4a4a44; color: #fff; text-align: center; font-weight: 800;
     letter-spacing: 3px; font-size: 17px; padding: 6px; display: grid; grid-template-columns: 1fr 210px 1fr; }
@@ -264,7 +266,20 @@ function render() {
   window.scrollTo(0, 0);
   SCREENS[screen](arg || {});
 }
-function setTitle(t) { document.getElementById("title").textContent = t; }
+function setTitle(t, icon) { document.getElementById("title").replaceChildren(...(icon ? [icon, " "] : []), t); }
+/* Round bale picture (side-on, face showing the roll) */
+function baleIcon(size) {
+  const w = document.createElement("span");
+  w.className = "bale-ico";
+  w.innerHTML = '<svg viewBox="0 0 120 84" width="' + size * 1.4 + '" height="' + size + '" aria-hidden="true">' +
+    '<path d="M38 4 H92 A26 38 0 0 1 92 80 H38 Z" fill="#cfa94c" stroke="#8a6a22" stroke-width="3"/>' +
+    '<path d="M52 4 V80 M68 4 V80 M84 4 V80" stroke="#b08a34" stroke-width="2.5"/>' +
+    '<ellipse cx="38" cy="42" rx="28" ry="38" fill="#e8cb72" stroke="#8a6a22" stroke-width="3"/>' +
+    '<ellipse cx="38" cy="42" rx="20" ry="28" fill="none" stroke="#b8933a" stroke-width="2.5"/>' +
+    '<ellipse cx="38" cy="42" rx="12" ry="17" fill="none" stroke="#b8933a" stroke-width="2.5"/>' +
+    '<ellipse cx="38" cy="42" rx="4.5" ry="6.5" fill="#b8933a"/></svg>';
+  return w;
+}
 function bar(...btns) { document.body.append(h("div", { class: "bar" }, btns)); }
 
 /* Idle: return to home after 3 minutes untouched */
@@ -305,7 +320,7 @@ SCREENS.home = () => {
   $app.append(h("div", { class: "shed", style: "height:calc(100vh - " + (225 + sick.length * 128) + "px)" },
     side("Left"),
     h("button", { class: "lane", onclick: () => go("bale") },
-      h("span", { class: "ico" }, "🟫"), "Laneway", h("small", {}, "tap when a bale goes in"),
+      baleIcon(84), "Laneway", h("small", {}, "tap when a bale goes in"),
       h("small", {}, lastBale ? "Last: " + fmtWhen(lastBale.at).toLowerCase() : "no bale logged yet")),
     side("Right"),
     h("div", { class: "door" }, h("span", {}), h("span", { class: "gap" }, "▼ DOOR ▼"), h("span", {}))));
@@ -546,7 +561,7 @@ SCREENS.feedAmount = ({ penId }) => {
 
 /* ---- Bales ---- */
 SCREENS.bale = () => {
-  setTitle("🟫 Bale in the laneway · for which cattle?");
+  setTitle("Bale in the laneway · for which cattle?", baleIcon(34));
   const pick = id => { const t = db.settings.baleTypes; if (t.length <= 1) logBale(id, t[0] || "Bale"); else go("baleType", { penId: id }); };
   $app.append(h("div", { class: "grid", style: "grid-template-columns:repeat(3,1fr);margin-bottom:22px" },
     ["lane-L", "lane", "lane-R"].map(id => h("button", { class: "big", style: "background:#efe6d3", onclick: () => pick(id) },
@@ -562,7 +577,7 @@ SCREENS.bale = () => {
   }));
 };
 SCREENS.baleType = ({ penId }) => {
-  setTitle("🟫 " + penName(penId) + " · what kind of bale?");
+  setTitle(penName(penId) + " · what kind of bale?", baleIcon(34));
   $app.append(h("div", { class: "grid" }, db.settings.baleTypes.map(t => h("button", { class: "big", onclick: () => logBale(penId, t) }, t))));
 };
 function logBale(penId, type) {
@@ -570,8 +585,8 @@ function logBale(penId, type) {
   confirmBox("Put a " + type.toLowerCase() + " bale in the " + penName(penId).replace(/^laneway/, "laneway") + "?" +
     (lb ? "  (Last bale: " + fmtWhen(lb.at).toLowerCase() + ")" : ""), "✓ Yes, bale is in", () => {
     db.bales.push({ id: uid(), penId, type, at: Date.now() }); save();
-    notify("🟫 New bale in " + penName(penId), type, 2, "routine");
-    stack = [["home"]]; toast("🟫 " + type + " bale in " + penName(penId) + " ✓");
+    notify("🟤 New bale in " + penName(penId), type, 2, "routine");
+    stack = [["home"]]; toast("🟤 " + type + " bale in " + penName(penId) + " ✓");
   });
 }
 
@@ -646,7 +661,7 @@ function eveningCheck() {
     return (f ? "✅ " : "❌ ") + p.name + ": " + (f ? amt(f) : "NOT FED");
   });
   const lb = db.bales.slice().sort((a, b) => b.at - a.at)[0];
-  lines.push("🟫 Last bale: " + (lb ? penName(lb.penId) + ", " + fmtWhen(lb.at).toLowerCase() : "none logged"));
+  lines.push("🟤 Last bale: " + (lb ? penName(lb.penId) + ", " + fmtWhen(lb.at).toLowerCase() : "none logged"));
   const sick = openSick();
   lines.push(sick.length ? "⚠️ Watching: " + sick.map(s => s.tag ? "No. " + s.tag : penName(s.penId)).join(", ") : "👍 No sick animals");
   notify("📋 Shed round-up for today", lines.join("\n"), 3, "summary");
@@ -678,7 +693,7 @@ SCREENS.history = () => {
   const u = db.settings.feedUnit;
   const items = [
     ...db.feed.map(x => ({ at: x.at, ico: "🌾", t: penName(x.penId) + ": " + feedLabel(x.amount), arr: "feed", id: x.id })),
-    ...db.bales.map(x => ({ at: x.at, ico: "🟫", t: x.type + " bale · " + penName(x.penId), arr: "bales", id: x.id })),
+    ...db.bales.map(x => ({ at: x.at, ico: "🟤", t: x.type + " bale · " + penName(x.penId), arr: "bales", id: x.id })),
     ...db.sick.map(x => ({ at: x.at, ico: "⚠️", t: (x.tag ? "No. " + x.tag : "Animal") + " · " + penName(x.penId) + " · " + x.signs.join(", ") + (x.status === "ok" ? " (better)" : "") + (x.by ? " · " + x.by : ""), arr: "sick", id: x.id })),
     ...db.moves.map(x => ({ at: x.at, ico: "↔️", t: "No. " + x.tag + ": " + penName(x.from) + " → " + penName(x.to), arr: "moves", id: x.id }))
   ].sort((a, b) => b.at - a.at).slice(0, 200);
