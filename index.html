@@ -127,6 +127,7 @@
     color: #fff; padding: 20px 34px; border-radius: 20px; font-size: 26px; font-weight: 700; z-index: 50;
     box-shadow: 0 8px 30px rgba(0,0,0,.3); display: none; text-align: center; }
   .toast.show { display: block; }
+  .toast { max-width: 86vw; }
   .toast.bad { background: var(--red); }
   body:has(.bar) main { padding-bottom: 130px; }
   .bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 2px solid var(--line);
@@ -412,7 +413,7 @@ const isSick = aid => openSick().some(s => s.animalId === aid);
 function toast(msg, bad) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "toast", 2200);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "toast", bad ? 6000 : 2200);
 }
 function tick() {
   document.getElementById("clock").textContent =
@@ -1020,21 +1021,35 @@ function eveningCheck() {
 }
 setInterval(eveningCheck, 60000);
 let flushing = false;
+/* Plain-text POST to ntfy.sh/<topic> with title & priority in the address.
+   No custom headers or JSON, so the browser sends it straight away with no CORS pre-check. */
+function sendNtfy(m) {
+  const q = new URLSearchParams({ title: m.title, priority: String(m.priority || 5) });
+  return fetch("https://ntfy.sh/" + encodeURIComponent(db.settings.ntfyTopic) + "?" + q.toString(), { method: "POST", body: m.body || m.title });
+}
 async function flushOutbox(quiet) {
   if (flushing || !db.settings.ntfyTopic || !db.outbox.length) return;
   flushing = true;
+  let problem = null;
   try {
     while (db.outbox.length) {
       const m = db.outbox[0];
-      const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: db.settings.ntfyTopic, title: m.title, message: m.body, priority: m.priority || 5 }) });
-      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (!navigator.onLine) { problem = "📶 This tablet has no internet. Alerts will send when it's back."; break; }
+      let r;
+      try { r = await sendNtfy(m); }
+      catch (e) { problem = "Can't reach ntfy.sh. Check the tablet's Wi-Fi/data, or turn off any ad blocker or 'safe browsing' filter. Will keep retrying."; break; }
+      if (r.status === 429) { problem = "ntfy says too many alerts at once. Will retry in a minute."; break; }
+      if (!r.ok) { let t = ""; try { t = (await r.json()).error || ""; } catch (_) {}
+        problem = "ntfy refused the alert (error " + r.status + (t ? ": " + t : "") + "). That alert was skipped."; db.outbox.shift(); save(); continue; }
       db.outbox.shift(); save();
     }
-    if (!quiet) toast("📲 Alerts sent");
-  } catch (e) {
-    toast("📶 No signal: alert will send when back online", true);
-  } finally { flushing = false; if ((stack[stack.length-1]||[])[0] === "home") render(); }
+  } finally {
+    flushing = false;
+    db.lastAlertProblem = problem ? { msg: problem, at: Date.now() } : null; save();
+    if (problem) toast(problem, true); else if (!quiet) toast("📲 Alerts sent");
+    const cur = (stack[stack.length - 1] || [])[0];
+    if (cur === "home" || cur === "settings") render();
+  }
 }
 window.addEventListener("online", () => flushOutbox(true));
 setInterval(() => flushOutbox(true), 60000);
@@ -1085,6 +1100,7 @@ SCREENS.settings = () => {
   const drawTopic = () => topicCard.replaceChildren(
     h("div", {}, "Each family member installs the free ", h("b", {}, "ntfy"), " app (Play Store / App Store), taps ＋, and subscribes to this code:"),
     h("div", { class: "display", style: "font-size:34px;margin:14px 0" }, s.ntfyTopic || "(not set up)"),
+    db.lastAlertProblem ? h("div", { class: "card", style: "border-color:#c92a2a;background:#fdf0ee;margin-bottom:12px" }, "⚠️ Last send problem (" + fmtWhen(db.lastAlertProblem.at).toLowerCase() + "): " + db.lastAlertProblem.msg) : null,
     h("div", { class: "row" },
       h("button", { class: "big", style: "min-height:70px;flex:1", onclick: () => { s.ntfyTopic = "shed-" + crypto.getRandomValues(new Uint32Array(2)).reduce((t, n) => t + n.toString(36), ""); save(); drawTopic(); } }, s.ntfyTopic ? "New code" : "Create code"),
       s.ntfyTopic ? h("button", { class: "big primary", style: "min-height:70px;flex:1", onclick: async () => {
